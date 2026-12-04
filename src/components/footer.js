@@ -5,7 +5,7 @@ const Footer = () => (
   <footer className="site-footer">
     <div className="footer-inner">
       <Link to="/" className="footer-brand">GK<span>.</span></Link>
-      <p>Thoughtful work. Useful technology.</p>
+      <p>Software, security, and systems thinking.</p>
       <div className="footer-links">
         <a href="https://github.com/Gashaw512" target="_blank" rel="noreferrer">GitHub</a>
         <a href="https://www.linkedin.com/in/gashaw-kidanu-b52238233/" target="_blank" rel="noreferrer">LinkedIn</a>
@@ -15,5 +15,4 @@ const Footer = () => (
     </div>
   </footer>
 );
-
 export default Footer;

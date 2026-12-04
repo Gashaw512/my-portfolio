@@ -25,6 +25,8 @@ module.exports = async function handler(req, res) {
 
     return sendJson(res, 200, {
       items: data.map(({ sort_order, ...item }) => ({ ...item, sortOrder: sort_order }))
+    }, {
+      "Cache-Control": "public, max-age=0, s-maxage=15"
     });
   } catch (error) {
     return sendFailure(res, error, "Public portfolio content request failed");

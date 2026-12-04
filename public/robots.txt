@@ -4,4 +4,4 @@ Disallow:
 Disallow: /admin
 Disallow: /api/admin
 
-Sitemap: https://gashawkidane.vercel.app/api/sitemap
+Sitemap: https://gashawkidane.vercel.app/sitemap.xml

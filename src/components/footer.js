@@ -10,6 +10,7 @@ const Footer = () => (
         <a href="https://github.com/Gashaw512" target="_blank" rel="noreferrer">GitHub</a>
         <a href="https://www.linkedin.com/in/gashaw-kidanu-b52238233/" target="_blank" rel="noreferrer">LinkedIn</a>
         <a href="mailto:kidanugashaw@gmail.com">Email</a>
+        <Link to="/admin">Admin Login</Link>
       </div>
       <small>© {new Date().getFullYear()} Gashaw Kidanu</small>
     </div>

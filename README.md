@@ -6,7 +6,7 @@ A responsive portfolio for cybersecurity and information security work, software
 
 - Public home, about, project index and case studies, experience, skills, education, certifications, publications, achievements, CV, and contact pages.
 - Project search and category filters; detail pages use stable project slugs.
-- A private `/admin` content studio with email sign-in, dashboard counts, draft/publish controls, featured items, ordering, and CRUD for each content collection.
+- A private `/admin` content studio with password, magic-link, and password-recovery sign-in; dashboard counts; draft/publish controls; featured items; ordering; and CRUD for each content collection.
 - Private CV storage with active and archived versions. The public CV endpoint only serves the active version.
 - Project image and certificate uploads with file type and size restrictions.
 - A validated contact form with same-origin checks, a honeypot, database-backed IP rate limiting, and server-side Resend delivery.
@@ -46,8 +46,8 @@ The site remains viewable without Supabase; the current project and skills entri
 ## Supabase setup
 
 1. Create a Supabase project and open its SQL Editor.
-2. Run [`supabase/migrations/202612040001_portfolio_platform.sql`](./supabase/migrations/202612040001_portfolio_platform.sql). It creates the content and administrator tables, restrictive row-level policies, storage buckets and policies, private CV metadata, contact rate limits, and seed content.
-3. In Supabase Auth, enable email sign-in and disable public sign-ups. Add the deployed site URL and `/admin` to the allowed redirect URLs. For local `vercel dev`, also allow `http://localhost:3000/admin`.
+2. Run every file in [`supabase/migrations/`](./supabase/migrations/) in filename order. The first migration creates the content and administrator tables, row-level policies, storage buckets and policies, private CV metadata, contact rate limits, and project/skill seed content. The second adds the verified Wegagen Bank role titles as drafts; it does not invent employment dates or responsibilities.
+3. In Supabase Auth, enable email/password sign-in and email sign-in links, disable public sign-ups, and require email confirmation according to your account policy. Add `https://gashawkidane.vercel.app/admin`, `https://gashawkidane.vercel.app/admin?recovery=1`, and the corresponding local `http://localhost:3000/admin` URLs to the allowed redirect URLs. Confirm the administrator email before using password recovery.
 4. Create/invite the administrator account from the Supabase dashboard. Then add that account to the administrator allowlist in the SQL Editor:
 
    ```sql
@@ -59,7 +59,7 @@ The site remains viewable without Supabase; the current project and skills entri
    ```
 
    The signed-in email must correspond to this row. Do not add a public admin sign-up or a frontend-only password check.
-5. In Supabase Storage, confirm that `portfolio-cv` and `portfolio-upload-staging` are private. The migration configures `portfolio-media` and `portfolio-certificates` as public, read-only asset buckets; validated uploads are copied into them by the authenticated server function.
+5. In Supabase Storage, confirm that `portfolio-cv` and `portfolio-upload-staging` are private. The migration configures `portfolio-media` and `portfolio-certificates` as public, read-only asset buckets; validated uploads are copied into them by the authenticated server function. Review the migration's policies before applying it to an existing project.
 6. Configure the React public URL and anon key in `.env.local` for local work. Never use the service-role key in a `REACT_APP_*` variable.
 
 The migration can also be applied through the Supabase CLI by linking the project and pushing migrations. Keep a database backup before applying schema changes to an existing project.
@@ -68,25 +68,25 @@ The migration can also be applied through the Supabase CLI by linking the projec
 
 Copy `.env.example` and replace placeholders. Configure the same values in Vercel Project Settings → Environment Variables:
 
-| Variable | Where | Purpose |
-| --- | --- | --- |
-| `REACT_APP_SUPABASE_URL` | Build time / browser | Supabase project URL |
-| `REACT_APP_SUPABASE_ANON_KEY` | Build time / browser | Public Supabase key; RLS must remain enabled |
-| `SUPABASE_URL` | Server only | Supabase project URL for Vercel functions |
-| `SUPABASE_ANON_KEY` | Server only | Verifies Supabase access tokens |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server only, sensitive | Privileged database and private CV operations |
-| `RESEND_API_KEY` | Server only, sensitive | Sends contact form messages |
-| `CONTACT_TO_EMAIL` | Server only | Destination mailbox |
-| `CONTACT_FROM_EMAIL` | Server only | Sender on a domain verified with Resend |
-| `SITE_URL` | Optional server setting | Canonical site origin used by the sitemap; defaults to the current portfolio domain |
+| Group | Variable | Exposure / Vercel environments | Required when |
+| --- | --- | --- | --- |
+| Public website | `REACT_APP_SUPABASE_URL` | Embedded in browser bundle; Production and Preview (Development for local `vercel dev`) | Live public content and browser authentication |
+| Public website | `REACT_APP_SUPABASE_ANON_KEY` | Public by design; Production and Preview (Development for local `vercel dev`); protect data with RLS | Live public content and browser authentication |
+| Server content and auth | `SUPABASE_URL` | Server-only; Production and Preview (Development for local `vercel dev`) | Any Supabase-backed Vercel function |
+| Server content and auth | `SUPABASE_ANON_KEY` | Server-only; Production and Preview (Development for local `vercel dev`) | Server-side access-token verification |
+| Server content and auth | `SUPABASE_SERVICE_ROLE_KEY` | **Secret, server-only**; Production and Preview as needed (Development only in a local server environment) | Any Supabase-backed Vercel function; obtain from Supabase API settings |
+| Optional contact delivery | `RESEND_API_KEY` | **Secret, server-only**; Production and Preview if contact delivery is enabled | Sending contact form messages; obtain from Resend |
+| Optional contact delivery | `CONTACT_TO_EMAIL` | Server-only; same environments as Resend | Destination mailbox |
+| Optional contact delivery | `CONTACT_FROM_EMAIL` | Server-only; same environments as Resend | Sender address on a domain verified with Resend |
+| Optional canonical URL | `SITE_URL` | Server-only; Production and Preview if they need separate sitemap origins | Defaults to `https://gashawkidane.vercel.app`; set to the canonical deployment origin |
 
-Use Vercel's encrypted environment-variable settings for server secrets. Keep `.env.local` out of Git and rotate a secret immediately if it is exposed.
+Obtain the Supabase project URL and public anon key from Supabase Project Settings → API; obtain the service-role key from the same server-side key settings. Use Vercel's encrypted environment-variable settings for server secrets. Set the public `REACT_APP_*` values for every build environment that needs live content, because they are embedded at build time. Keep `.env.local` out of Git and rotate a secret immediately if it is exposed.
 
 ## Using the admin studio
 
 After completing Supabase setup and deploying the environment variables:
 
-1. Visit `/admin` and request a sign-in link using the allowlisted email.
+1. Visit `/admin` and sign in with the allowlisted account's password or request a one-time email sign-in link. Use **Forgot password?** for Supabase email recovery.
 2. Create and publish projects, experience, education, skills, certifications, publications, and achievements. Draft entries remain private to authenticated administrators.
 3. Set project categories, featured state, order, repository/demo/documentation links, and project media in the project editor.
 4. Upload a PDF in **CV and resume** to make it the current public version. Replaced versions remain private and can be removed from the studio.
@@ -96,7 +96,11 @@ If an email link does not arrive, verify that the Auth email provider, redirect 
 
 ## Deployment
 
-Connect the repository to Vercel with `master` as the production branch. Vercel detects the Create React App build and the `api/` functions automatically; the production build command is `npm run build`. Add the environment variables above to the appropriate Vercel environments, apply the database migration, and verify `/admin`, `/api/content?kind=projects`, `/api/cv`, and `/api/sitemap` after deployment.
+The verified public production origin is `https://gashawkidane.vercel.app`. Connect the repository to Vercel with `master` as the production branch. Vercel detects the Create React App build and `api/` functions; the build command is `npm run build`, the output directory is `build`, and `/sitemap.xml` rewrites to the sitemap function. Vercel provides HTTPS for the deployment. The SPA serves `/admin` directly; API functions are under `/api/`.
+
+Add the environment variables above to the required Vercel environments, apply every migration in order, and verify `/admin`, `/api/content?kind=projects`, `/api/cv`, and `/sitemap.xml` after deployment. At the time of this audit, `/admin` returned the app successfully, but `/api/content?kind=experience` and `/api/sitemap` returned HTTP 503. This indicates the production server-side Supabase configuration or project connection still needs to be completed; the Vercel dashboard settings and live Supabase project were not accessible for direct inspection. The contact form also cannot send messages until Resend is configured with a verified sender.
+
+The existing repository CV is a public fallback used until an active CV is published through private storage. Treat that bundled file as intentionally public; do not put confidential or unpublished material in it. Previously uploaded CV versions remain in the private storage bucket.
 
 The contact form returns an explicit configuration error until Resend is configured with a verified sender. It is limited to five messages per IP per hour using a keyed IP hash stored in Supabase; the raw IP is not stored by the rate limiter.
 
@@ -119,4 +123,4 @@ npm test -- --watchAll=false
 npm run test:server
 ```
 
-The server tests exercise content validation, upload signature checks, and fail-closed administrator authorization. Keep the migration and shared content field definitions in sync when changing a collection. The legacy Create React App 5 toolchain still reports npm audit advisories; do not apply forced upgrades without a separate build-tool migration and Vercel verification.
+The server tests exercise content validation, upload signature checks, and fail-closed administrator authorization, including anonymous rejection by every admin API. Keep the migration and shared content field definitions in sync when changing a collection. The public content API uses a 15-second shared-cache lifetime; admin, contact, and private CV responses remain uncached. The legacy Create React App 5 toolchain has previously reported npm audit advisories; do not apply forced upgrades without a separate build-tool migration and Vercel verification.

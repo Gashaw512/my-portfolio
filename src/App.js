@@ -6,7 +6,7 @@ import NavBar from "./components/Navbar";
 import Home from "./components/Home/Home";
 import Footer from "./components/footer";
 import ScrollToTop from "./components/ScrollToTop";
-import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter as Router, Link, Route, Routes, useLocation } from "react-router-dom";
 
 const Project = lazy(() => import("./components/Projects"));
 const ProjectDetail = lazy(() => import("./components/ProjectDetail"));
@@ -34,7 +34,10 @@ function PageMetadata() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const [title, description] = pageMetadata[pathname] || ["Project details | Gashaw Kidanu", "Project details and technical case studies by Gashaw Kidanu."];
+    const isProjectDetail = pathname.startsWith("/project/");
+    const [title, description] = pageMetadata[pathname] || (isProjectDetail
+      ? ["Project details | Gashaw Kidanu", "Project details and technical case studies by Gashaw Kidanu."]
+      : ["Page not found | Gashaw Kidanu", "The requested portfolio page could not be found."]);
     document.title = title;
     const descriptionTag = document.querySelector('meta[name="description"]');
     if (descriptionTag) descriptionTag.setAttribute("content", description);
@@ -47,6 +50,19 @@ function PageMetadata() {
   }, [pathname]);
 
   return null;
+}
+
+function NotFound() {
+  return (
+    <section className="page-shell content-wrap">
+      <header className="page-intro">
+        <span className="section-index">ERROR / 404</span>
+        <h1>Page not<br /><em>found.</em></h1>
+        <p>This address does not match a page in the portfolio.</p>
+        <Link className="button-primary" to="/">Return to the portfolio home <span aria-hidden="true">↗</span></Link>
+      </header>
+    </section>
+  );
 }
 
 function PublicSite() {
@@ -72,7 +88,7 @@ function PublicSite() {
               <Route path="/achievements" element={<PortfolioSection kind="achievements" />} />
               <Route path="/resume" element={<Resume />} />
               <Route path="/contact" element={<Contact />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
         </main>

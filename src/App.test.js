@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import App from "./App";
 
 jest.mock("./hooks/usePublicContent", () => ({
@@ -10,4 +11,15 @@ test("renders the portfolio home and primary navigation", () => {
   render(<App />);
   expect(screen.getByRole("heading", { name: /gashaw kidanu/i })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /explore selected work/i })).toHaveAttribute("href", "/project");
+});
+
+test("the footer provides an accessible route to administrator sign-in", async () => {
+  render(<App />);
+  const adminLink = screen.getByRole("link", { name: /admin login/i });
+  expect(adminLink).toHaveAttribute("href", "/admin");
+
+  await userEvent.click(adminLink);
+  expect(await screen.findByRole("heading", { name: /portfolio workspace/i })).toBeInTheDocument();
+  expect(screen.getByLabelText(/administrator password/i)).toHaveAttribute("type", "password");
+  expect(screen.getByRole("button", { name: /forgot password/i })).toBeInTheDocument();
 });

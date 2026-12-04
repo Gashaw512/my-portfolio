@@ -15,10 +15,7 @@ export default function usePublicContent(kind) {
     setLoading(true);
     setError("");
 
-    fetch(`/api/content?kind=${encodeURIComponent(kind)}`, {
-      cache: "no-store",
-      signal: controller.signal
-    })
+    fetch(`/api/content?kind=${encodeURIComponent(kind)}`, { signal: controller.signal })
       .then(async (response) => {
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || `Content request failed (${response.status}).`);

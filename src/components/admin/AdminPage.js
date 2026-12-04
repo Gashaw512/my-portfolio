@@ -24,14 +24,35 @@ const emptyEntry = (kind) => ({
 });
 
 function LoginPanel() {
-  const { signIn, configured } = useAuth();
+  const { signIn, signInWithPassword, requestPasswordReset, configured } = useAuth();
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [mode, setMode] = useState("password");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   async function submit(event) {
     event.preventDefault();
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      if (mode === "reset") {
+        await requestPasswordReset(email.trim());
+        setMessage("If an administrator account uses this address, a password-reset email has been sent.");
+      } else {
+        await signInWithPassword(email.trim(), password);
+      }
+    } catch (signInError) {
+      setError(signInError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendSignInLink() {
     setBusy(true);
     setError("");
     setMessage("");
@@ -45,11 +66,17 @@ function LoginPanel() {
     }
   }
 
+  function changeMode(nextMode) {
+    setMode(nextMode);
+    setError("");
+    setMessage("");
+  }
+
   return (
     <section className="admin-login-card" aria-labelledby="admin-login-title">
       <span className="section-index">PRIVATE / ADMINISTRATOR ACCESS</span>
       <h1 id="admin-login-title">Portfolio<br /><em>workspace.</em></h1>
-      <p>Sign in with the administrator email address to manage published portfolio content.</p>
+      <p>Sign in to manage portfolio content. Administrator permissions are verified securely on the server.</p>
       {!configured && (
         <p className="admin-alert" role="alert">
           Supabase is not configured for this deployment. Add the public Supabase URL and anon key to the Vercel project to enable sign-in.
@@ -66,12 +93,136 @@ function LoginPanel() {
           onChange={(event) => setEmail(event.target.value)}
           disabled={!configured || busy}
         />
+        {mode !== "reset" && (
+          <>
+            <label htmlFor="admin-password">Administrator password</label>
+            <div className="admin-password-control">
+              <input
+                id="admin-password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                disabled={!configured || busy}
+              />
+              <button
+                type="button"
+                className="admin-password-toggle"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
+          </>
+        )}
         <button className="button-primary" type="submit" disabled={!configured || busy}>
-          {busy ? "Sending…" : "Email a secure sign-in link"}
+          {busy ? "Please wait…" : mode === "reset" ? "Send password reset link" : "Sign in"}
         </button>
       </form>
+      <div className="admin-login-options">
+        {mode === "reset" ? (
+          <button type="button" onClick={() => changeMode("password")}>Return to password sign in</button>
+        ) : (
+          <>
+            <button type="button" disabled={!configured || busy} onClick={() => changeMode("reset")}>Forgot password?</button>
+            <button type="button" disabled={!configured || busy} onClick={sendSignInLink}>Email a sign-in link</button>
+          </>
+        )}
+      </div>
       {message && <p className="admin-success" role="status">{message}</p>}
       {error && <p className="admin-alert" role="alert">{error}</p>}
+    </section>
+  );
+}
+
+function PasswordRecoveryPanel({ completed, onComplete, onContinue }) {
+  const { updatePassword } = useAuth();
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(event) {
+    event.preventDefault();
+    setError("");
+    if (password.length < 8) {
+      setError("Choose a password with at least 8 characters.");
+      return;
+    }
+    if (password !== confirmation) {
+      setError("The password confirmation does not match.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      await updatePassword(password);
+      window.history.replaceState(window.history.state, "", window.location.pathname);
+      onComplete();
+    } catch (updateError) {
+      setError(updateError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="admin-login-card" aria-labelledby="password-recovery-title">
+      <span className="section-index">ACCOUNT / PASSWORD RECOVERY</span>
+      <h1 id="password-recovery-title">Update your<br /><em>password.</em></h1>
+      {completed ? (
+        <>
+          <p className="admin-success" role="status">Your password has been updated.</p>
+          <button type="button" className="button-primary" onClick={onContinue}>Continue to workspace</button>
+        </>
+      ) : (
+        <>
+          <p>Choose a new password for your administrator account.</p>
+          <form onSubmit={submit} className="admin-form">
+            <label htmlFor="new-admin-password">New password</label>
+            <div className="admin-password-control">
+              <input
+                id="new-admin-password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                minLength={8}
+                required
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                disabled={busy}
+              />
+              <button
+                type="button"
+                className="admin-password-toggle"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
+            <label htmlFor="confirm-admin-password">Confirm new password</label>
+            <input
+              id="confirm-admin-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              minLength={8}
+              required
+              value={confirmation}
+              onChange={(event) => setConfirmation(event.target.value)}
+              disabled={busy}
+            />
+            <button className="button-primary" type="submit" disabled={busy}>
+              {busy ? "Updating…" : "Update password"}
+            </button>
+          </form>
+          {error && <p className="admin-alert" role="alert">{error}</p>}
+        </>
+      )}
     </section>
   );
 }
@@ -267,7 +418,7 @@ function Dashboard({ items, lastUpdated, onSelect }) {
     <section className="admin-dashboard" aria-labelledby="dashboard-title">
       <header className="admin-section-heading">
         <div><span className="section-index">CONTENT / OVERVIEW</span><h1 id="dashboard-title">Your portfolio,<br /><em>at a glance.</em></h1></div>
-        <p>Changes to published content become available to the public site as soon as they are saved.</p>
+        <p>Published content updates are available after the short public cache refresh.</p>
       </header>
       <div className="admin-stat-grid">
         {values.map(([label, count, kind]) => (
@@ -395,7 +546,7 @@ function CvManager({ accessToken }) {
 }
 
 export default function AdminPage() {
-  const { session, ready, signOut } = useAuth();
+  const { session, ready, signOut, recoveryPending } = useAuth();
   const [verified, setVerified] = useState(false);
   const [checking, setChecking] = useState(false);
   const [verificationError, setVerificationError] = useState("");
@@ -406,6 +557,7 @@ export default function AdminPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [passwordUpdated, setPasswordUpdated] = useState(false);
 
   const filteredItems = useMemo(() => items.filter((item) => item.kind === kind), [items, kind]);
   const lastUpdated = useMemo(() => items.reduce((latest, item) => {
@@ -531,6 +683,18 @@ export default function AdminPage() {
           <p>{verificationError || "This account does not have permission to manage portfolio content."}</p>
           <button type="button" className="admin-quiet-button" onClick={handleSignOut}>Sign out</button>
         </section>
+      </main>
+    );
+  }
+
+  if (recoveryPending || new URLSearchParams(window.location.search).get("recovery") === "1" || passwordUpdated) {
+    return (
+      <main className="admin-shell">
+        <PasswordRecoveryPanel
+          completed={passwordUpdated}
+          onComplete={() => setPasswordUpdated(true)}
+          onContinue={() => setPasswordUpdated(false)}
+        />
       </main>
     );
   }

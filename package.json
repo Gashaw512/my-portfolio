@@ -20,7 +20,7 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "test:server": "node --test server/validation.test.cjs server/supabase.test.cjs server/media.test.cjs",
+    "test:server": "node --test server/validation.test.cjs server/supabase.test.cjs server/media.test.cjs server/admin-api.test.cjs",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {

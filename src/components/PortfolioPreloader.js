@@ -32,11 +32,19 @@ export default function PortfolioPreloader() {
     const entrance = typeof loader.getAnimations === "function"
       ? loader.getAnimations().find((animation) => animation.animationName === "preloader-appear")
       : null;
+    const entranceDelay = entrance && entrance.effect
+      ? entrance.effect.getTiming().delay
+      : 0;
+    const entranceHasStarted = entrance
+      && entrance.playState === "running"
+      && entrance.currentTime >= entranceDelay;
 
-    if (!isVisible) {
+    if (entrance && entrance.playState === "running" && !entranceHasStarted) {
       loader.remove();
     } else if (entrance && entrance.playState === "running") {
       entrance.finished.then(beginExit, beginExit);
+    } else if (!isVisible) {
+      loader.remove();
     } else {
       beginExit();
     }

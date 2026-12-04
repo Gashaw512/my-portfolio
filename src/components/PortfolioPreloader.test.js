@@ -66,12 +66,14 @@ test("finishes an active entrance before starting the exit", async () => {
   const entrance = {
     animationName: "preloader-appear",
     playState: "running",
+    currentTime: 200,
+    effect: { getTiming: () => ({ delay: 180 }) },
     finished: new Promise((resolve) => { finishEntrance = resolve; })
   };
   document.body.innerHTML = '<div id="portfolio-preloader" class="portfolio-preloader"></div>';
   document.documentElement.className = "portfolio-is-loading";
   const loader = document.getElementById("portfolio-preloader");
-  loader.style.visibility = "visible";
+  loader.style.visibility = "hidden";
   loader.getAnimations = jest.fn(() => [entrance]);
 
   render(<PortfolioPreloader />);
@@ -82,6 +84,25 @@ test("finishes an active entrance before starting the exit", async () => {
     await entrance.finished;
   });
   expect(loader).toHaveClass("is-exiting");
+});
+
+test("skips the delayed entrance when the app is ready before it begins", () => {
+  const entrance = {
+    animationName: "preloader-appear",
+    playState: "running",
+    currentTime: 90,
+    effect: { getTiming: () => ({ delay: 180 }) }
+  };
+  document.body.innerHTML = '<div id="portfolio-preloader" class="portfolio-preloader"></div>';
+  document.documentElement.className = "portfolio-is-loading";
+  const loader = document.getElementById("portfolio-preloader");
+  loader.style.visibility = "hidden";
+  loader.getAnimations = jest.fn(() => [entrance]);
+
+  render(<PortfolioPreloader />);
+
+  expect(document.documentElement).toHaveClass("portfolio-is-ready");
+  expect(loader).not.toBeInTheDocument();
 });
 
 test("skips a loader that has not entered before a fast app mount", () => {

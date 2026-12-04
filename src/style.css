@@ -379,7 +379,7 @@ html.portfolio-is-loading .hero-section { opacity: 0; transform: translateY(10px
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
-  .portfolio-preloader { animation: none !important; transition: none !important; }
+  .portfolio-preloader { animation: preloader-appear .01ms steps(1, end) .18s both !important; transition: none !important; }
   .hero-section { opacity: 1 !important; transform: none !important; }
   .preloader-track span { width: 34%; transform: none; animation: none !important; }
 }

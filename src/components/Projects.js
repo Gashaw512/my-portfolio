@@ -52,9 +52,11 @@ const Projects = () => {
       {filtered.length > 0 ? (
         <div className="project-grid">
           {filtered.map((project, index) => (
-            <article className="project-tile" key={project.id || project.slug}>
-              {project.payload.imageUrl && <img className="project-tile-image" src={project.payload.imageUrl} alt="" loading="lazy" decoding="async" />}
-              <div className="tile-top"><span>PROJECT {String(index + 1).padStart(2, "0")}</span><span className="tile-mark" aria-hidden="true">↗</span></div>
+            <article className={`project-tile project-tile-${(index % 4) + 1}`} key={project.id || project.slug}>
+              {project.payload.imageUrl
+                ? <img className="project-tile-image" src={project.payload.imageUrl} alt="" loading="lazy" decoding="async" />
+                : <div className={`project-artwork project-artwork-${(index % 4) + 1}`} aria-hidden="true"><span>FIELD NOTE / {String(index + 1).padStart(2, "0")}</span><b>{String(index + 1).padStart(2, "0")}</b><i /></div>}
+              <div className="tile-top"><span>PROJECT {String(index + 1).padStart(2, "0")} <b>/</b> SELECTED WORK</span><span className="tile-mark" aria-hidden="true">↗</span></div>
               <span className="project-type">{project.payload.category}</span>
               <h2><Link to={`/project/${encodeURIComponent(project.slug)}`}>{project.title}</Link></h2>
               <p>{project.payload.shortDescription}</p>

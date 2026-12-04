@@ -1,8 +1,11 @@
 import React from "react";
 
 const AboutHeader = () => (
-  <div className="about-page-intro">
-    <span className="section-index">ABOUT / APPROACH</span>
+  <div className="about-page-intro content-wrap">
+    <div className="about-heading-meta">
+      <span className="section-index">ABOUT / APPROACH</span>
+      <span>02 — THE HUMAN VARIABLE</span>
+    </div>
     <h1>Curious about<br /><em>how things work.</em></h1>
     <div className="about-copy">
       <p className="about-lead">

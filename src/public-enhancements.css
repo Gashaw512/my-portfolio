@@ -17,9 +17,12 @@
 }
 
 .featured-card-image {
-  width: calc(100% + 46px);
-  height: 160px;
-  margin: -23px -23px 20px;
+  position: relative;
+  flex: none;
+  display: block;
+  width: calc(100% + 2px);
+  height: clamp(180px, 24vw, 250px);
+  margin: -1px -1px 0;
   object-fit: cover;
 }
 
@@ -33,9 +36,9 @@
 }
 
 .project-tile-image {
-  width: 100%;
-  max-height: 240px;
-  margin-bottom: 20px;
+  width: calc(100% + 54px);
+  height: clamp(190px, 23vw, 280px);
+  margin: -23px -27px 25px;
   object-fit: cover;
 }
 
@@ -249,56 +252,72 @@
 }
 
 .experience-timeline {
-  margin-left: 9px;
-  padding-left: 30px;
-  border-left: 1px solid var(--line);
+  margin: 0;
+  padding: 0;
 }
 
 .experience-entry {
-  position: relative;
-  padding: 0 0 42px;
+  display: grid;
+  grid-template-columns: minmax(150px, .34fr) minmax(0, 1fr);
+  gap: clamp(24px, 6vw, 82px);
+  padding: 32px 0 46px;
+  border-top: 1px solid var(--line);
 }
 
 .experience-marker {
-  position: absolute;
-  top: 5px;
-  left: -36px;
-  width: 11px;
-  height: 11px;
-  background: var(--signal);
-  border: 3px solid var(--paper);
-  outline: 1px solid var(--signal);
-  border-radius: 50%;
+  display: none;
+}
+
+.experience-entry-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--muted);
+  font: 9px/1.6 var(--mono);
+}
+
+.experience-index {
+  color: var(--signal);
+  letter-spacing: .8px;
+}
+
+.experience-location {
+  color: var(--muted);
+}
+
+.experience-dates {
+  margin: 0;
+  color: var(--ink-soft);
 }
 
 .experience-entry-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 25px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 17px;
+  display: block;
+  padding: 0;
+  border: 0;
 }
 
 .experience-entry-heading h2 {
-  margin: 0 0 7px;
-  font: 700 23px var(--display);
+  margin: -6px 0 10px;
+  font: 700 clamp(25px, 3.4vw, 40px)/1.15 var(--display);
+  letter-spacing: -.055em;
 }
 
 .experience-entry-heading h3 {
   margin: 0;
-  font: 600 14px var(--display);
+  font: 600 15px var(--display);
   color: var(--accent);
 }
 
-.experience-entry-heading > p {
-  color: var(--muted);
-  font: 10px var(--mono);
-  white-space: nowrap;
+.experience-points {
+  max-width: 760px;
+  padding: 18px 0 0;
+  list-style: none;
 }
 
-.experience-points {
-  max-width: 800px;
-  padding: 15px 0 0 19px;
+.experience-points li {
+  position: relative;
+  padding-left: 17px;
 }
 
 .experience-points li {
@@ -306,6 +325,21 @@
   color: var(--muted);
   font-size: 12px;
   line-height: 1.8;
+}
+
+.experience-points li::before {
+  position: absolute;
+  top: .8em;
+  left: 0;
+  width: 6px;
+  height: 1px;
+  background: var(--signal);
+  content: "";
+}
+
+.experience-entry-main > .skill-tags {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
 }
 
 .portfolio-entry-links {
@@ -331,13 +365,13 @@
   align-items: center;
   gap: 14px;
   padding: 20px 0;
-  color: var(--ink);
+  color: var(--paper);
   text-decoration: none;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-inverse);
 }
 
 .contact-social-links a > span {
-  color: var(--signal);
+  color: var(--accent-soft);
   font: 10px var(--mono);
 }
 
@@ -348,25 +382,25 @@
 
 .contact-social-links a small {
   display: block;
-  color: var(--muted);
+  color: #bdc5c1;
   font-size: 10px;
   margin-top: 3px;
 }
 
 .contact-social-links a b {
-  color: var(--muted);
+  color: #bdc5c1;
   font-weight: 400;
 }
 
 .contact-social-links a:hover strong,
 .contact-social-links a:hover b {
-  color: var(--signal);
+  color: var(--accent-soft);
 }
 
 .contact-form {
   margin-top: 30px;
   padding-top: 28px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-inverse);
 }
 
 .contact-form label {
@@ -377,7 +411,7 @@
 .contact-form label > span {
   display: block;
   margin-bottom: 7px;
-  color: var(--ink-soft);
+  color: #bdc5c1;
   font: 11px var(--display);
 }
 
@@ -386,14 +420,14 @@
   width: 100%;
   padding: 11px 12px;
   border: 1px solid var(--line);
-  background: rgba(255,255,255,.18);
-  color: var(--ink);
+  background: rgba(240,236,227,.045);
+  color: var(--paper);
   font: 13px var(--body);
 }
 
 .contact-form input:focus,
 .contact-form textarea:focus {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-soft);
   outline-offset: 2px;
 }
 
@@ -410,11 +444,11 @@
 }
 
 .contact-success {
-  color: var(--accent);
+  color: var(--accent-soft);
 }
 
 .contact-error {
-  color: #a4352a;
+  color: #f0a999;
 }
 
 .contact-trap {
@@ -460,9 +494,46 @@ summary:focus-visible {
     width: 100%;
   }
 
-  .experience-entry-heading {
-    flex-direction: column;
-    gap: 8px;
+  .experience-entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 17px;
+    padding: 25px 0 35px;
+  }
+
+  .experience-entry-meta {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 5px 12px;
+  }
+
+  .experience-index {
+    grid-column: 1 / -1;
+  }
+
+  .experience-dates {
+    text-align: right;
+  }
+
+  .portfolio-card {
+    min-height: 0;
+    padding: 22px;
+  }
+
+  .project-tile-image {
+    width: calc(100% + 42px);
+    height: clamp(190px, 62vw, 250px);
+    margin: -20px -21px 23px;
+  }
+
+  .featured-card-image {
+    height: clamp(170px, 56vw, 210px);
+  }
+
+  .skills-grid .skill-group {
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: transparent;
+    padding: 22px 0 26px;
   }
 }
 

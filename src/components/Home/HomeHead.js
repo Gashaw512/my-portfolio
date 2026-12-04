@@ -35,23 +35,20 @@ const SystemDrawing = () => (
 );
 
 const HomeHead = () => (
-  <section className="hero-section">
+  <section className="hero-section" aria-labelledby="home-hero-title">
     <div className="hero-topline">
-      <span>INDEPENDENT ENGINEERING PRACTICE</span>
-      <span>ADDIS ABABA <i /> ETHIOPIA</span>
+      <span>INDEPENDENT PRACTICE <b> / </b> INFORMATION SECURITY</span>
+      <span>ADDIS ABABA <i /> ETHIOPIA <b>·</b> 09°01′ N / 38°45′ E</span>
     </div>
     <div className="hero-grid">
       <div className="hero-copy">
-        <p className="eyebrow"><span className="eyebrow-line" /> CYBERSECURITY / INFORMATION SECURITY</p>
-        <h1>Gashaw<br /><em>Kidanu</em><span className="hero-period">.</span></h1>
-        <p className="hero-role">Cybersecurity and Information Security Professional working across security operations, fraud technology, analytics, systems, and software.</p>
-        <p className="hero-lede">
-          I connect security operations and practical engineering to understand how digital systems behave, respond to risk, and serve the people who depend on them.
-        </p>
+        <p className="eyebrow"><span className="eyebrow-line" /> CYBERSECURITY <b>+</b> INFORMATION SECURITY</p>
+        <h1 id="home-hero-title">Gashaw<br /><em>Kidanu</em><span className="hero-period">.</span></h1>
+        <p className="hero-role">Cybersecurity and Information Security Professional</p>
+        <p className="hero-lede">Working across security operations, fraud technology, analytics, systems, and software — with a human perspective on how digital systems behave and earn trust.</p>
         <div className="hero-actions">
           <Link to="/project" className="button-primary">Explore selected work <span aria-hidden="true">↗</span></Link>
           <Link to="/resume" className="button-text">Download CV <span aria-hidden="true">↓</span></Link>
-          <Link to="/contact" className="button-text">Get in touch <span aria-hidden="true">↗</span></Link>
         </div>
         <div className="hero-social-links">
           <a href="https://github.com/Gashaw512" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
@@ -59,22 +56,23 @@ const HomeHead = () => (
         </div>
       </div>
 
-      <div className="hero-art" aria-label="Abstract systems illustration and portrait">
-        <div className="art-caption art-caption-top"><span>FIG. 01</span><span>BUILD / TEST / REFINE</span></div>
+      <div className="hero-art" role="group" aria-label="Portrait and abstract study of connected systems">
+        <div className="art-caption art-caption-top"><span>FIG. 01 / HUMAN CONTEXT</span><span>SYSTEMS / SIGNALS / TRUST</span></div>
         <div className="art-frame">
           <SystemDrawing />
           <div className="portrait-stamp">
-            <img src={profile} alt="Portrait of Gashaw Kidanu" width="650" height="921" />
-            <span>GK / 01</span>
+            <img src={profile} alt="Portrait of Gashaw Kidanu" width="400" height="400" fetchpriority="high" />
+            <span>GK <b>/</b> 01</span>
           </div>
-          <span className="art-coordinate">09°01' N<br />38°45' E</span>
+          <span className="art-coordinate">HUMAN<br />PERSPECTIVE</span>
+          <span className="art-annotation">THINK CLEARLY<br />BUILD CAREFULLY</span>
         </div>
-        <div className="art-caption art-caption-bottom"><span>SOFTWARE AS A HUMAN SYSTEM</span><span>EST. IN CURIOSITY</span></div>
+        <div className="art-caption art-caption-bottom"><span>INFORMATION IS NEVER ABSTRACT</span><span>01 — 04</span></div>
       </div>
     </div>
     <div className="hero-bottomline">
-      <span>THOUGHTFUL ENGINEERING. PRACTICAL OUTCOMES.</span>
-      <a href="#perspective">SCROLL TO EXPLORE <b aria-hidden="true">↓</b></a>
+      <span>THE HUMAN IS PART OF THE SYSTEM.</span>
+      <a href="#perspective">CONTINUE INTO THE WORK <b aria-hidden="true">↓</b></a>
     </div>
   </section>
 );

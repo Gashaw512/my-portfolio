@@ -34,14 +34,23 @@ const HomeAbout = () => {
       </div>
       {error && <p className="content-status" role="status">Showing saved featured work; live content could not be refreshed.</p>}
       <div className="featured-projects">
-        {projects.map((project) => (
+        {projects.map((project, index) => (
           <Link className="featured-card" to={`/project/${encodeURIComponent(project.slug)}`} key={project.id || project.slug}>
             {project.payload.imageUrl && <img className="featured-card-image" src={project.payload.imageUrl} alt="" loading="lazy" decoding="async" />}
-            <div className="featured-card-top"><span>{String(project.sortOrder || 1).padStart(2, "0")} / FEATURED</span><span className="card-arrow" aria-hidden="true">↗</span></div>
-            <span className="project-type">{project.payload.category}</span>
-            <h3>{project.title}</h3>
-            <p>{project.payload.shortDescription}</p>
-            <div className="featured-card-foot"><span>{(project.payload.technologies || []).slice(0, 2).join(" / ") || project.payload.category}</span><span>VIEW PROJECT ↗</span></div>
+            {!project.payload.imageUrl && (
+              <div className={`featured-card-art featured-card-art-${index + 1}`} aria-hidden="true">
+                <span>STUDY / {String(project.sortOrder || index + 1).padStart(2, "0")}</span>
+                <i />
+                <b>{String(project.sortOrder || index + 1).padStart(2, "0")}</b>
+              </div>
+            )}
+            <div className="featured-card-content">
+              <div className="featured-card-top"><span>{String(project.sortOrder || 1).padStart(2, "0")} / FEATURED</span><span className="card-arrow" aria-hidden="true">↗</span></div>
+              <span className="project-type">{project.payload.category}</span>
+              <h3>{project.title}</h3>
+              <p>{project.payload.shortDescription}</p>
+              <div className="featured-card-foot"><span>{(project.payload.technologies || []).slice(0, 2).join(" / ") || project.payload.category}</span><span>VIEW PROJECT ↗</span></div>
+            </div>
           </Link>
         ))}
       </div>
@@ -60,7 +69,7 @@ const HomeAbout = () => {
       </div>
     </section>
     <section className="portfolio-shortcuts content-wrap" aria-label="Explore portfolio sections">
-      <span className="section-index">MORE / PROFESSIONAL PROFILE</span>
+      <span className="section-index">04 / FIELD NOTES</span>
       <div>
         <Link to="/experience">Experience <span aria-hidden="true">↗</span></Link>
         <Link to="/skills">Technical skills <span aria-hidden="true">↗</span></Link>

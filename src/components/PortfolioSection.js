@@ -54,18 +54,25 @@ function EntryContent({ kind, entry }) {
     );
   }
   if (kind === "experience") {
+    const dates = `${payload.startDate}${payload.present ? " — Present" : payload.endDate ? ` — ${payload.endDate}` : ""}`;
     return (
       <article className="experience-entry">
-        <div className="experience-marker" aria-hidden="true" />
-        <div className="experience-entry-heading">
-          <div><span className="section-index">{payload.employmentType || "PROFESSIONAL EXPERIENCE"}{payload.location ? ` / ${payload.location}` : ""}</span><h2>{payload.position || entry.title}</h2><h3>{payload.organization}</h3></div>
-          <p>{payload.startDate}{payload.present ? " — Present" : payload.endDate ? ` — ${payload.endDate}` : ""}</p>
+        <div className="experience-entry-meta">
+          <span className="experience-index">{payload.employmentType || "PROFESSIONAL EXPERIENCE"}</span>
+          {payload.location && <span className="experience-location">{payload.location}</span>}
+          <p className="experience-dates">{dates}</p>
         </div>
-        <ul className="experience-points">
-          {[...(payload.responsibilities || []), ...(payload.achievements || [])].map((point, index) => <li key={`${entry.id}-${index}`}>{point}</li>)}
-        </ul>
-        {(payload.technologies || []).length > 0 && <div className="skill-tags">{payload.technologies.map((tool) => <span key={tool}>{tool}</span>)}</div>}
-        <EntryLinks links={payload.links} />
+        <div className="experience-entry-main">
+          <header className="experience-entry-heading">
+            <h2>{payload.position || entry.title}</h2>
+            <h3>{payload.organization}</h3>
+          </header>
+          <ul className="experience-points">
+            {[...(payload.responsibilities || []), ...(payload.achievements || [])].map((point, index) => <li key={`${entry.id}-${index}`}>{point}</li>)}
+          </ul>
+          {(payload.technologies || []).length > 0 && <div className="skill-tags">{payload.technologies.map((tool) => <span key={tool}>{tool}</span>)}</div>}
+          <EntryLinks links={payload.links} />
+        </div>
       </article>
     );
   }
@@ -124,7 +131,7 @@ export default function PortfolioSection({ kind }) {
   const listClass = kind === "experience" ? "experience-timeline" : kind === "skills" ? "skills-grid" : "portfolio-card-grid";
 
   return (
-    <main className="page-shell content-wrap portfolio-section-page">
+    <main className={`page-shell content-wrap portfolio-section-page portfolio-section-${kind}`}>
       <header className="page-intro">
         <span className="section-index">{page.index}</span>
         <h1>{page.heading}</h1>

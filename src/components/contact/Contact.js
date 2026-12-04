@@ -2,11 +2,13 @@ import ContactHeader from "./ContactHeader";
 import ContactForm from "./ContactForm";
 
 const Contact = () => (
-  <section className="contact_section content-wrap">
-    <div className="contact_content">
-      <ContactHeader />
-      <ContactForm />
-    </div>
-  </section>
+  <div className="contact-page">
+    <section className="contact_section">
+      <div className="contact_content content-wrap">
+        <ContactHeader />
+        <ContactForm />
+      </div>
+    </section>
+  </div>
 );
 export default Contact;

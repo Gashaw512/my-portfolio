@@ -13,7 +13,7 @@ const AboutCard = () => {
       </div>
       <div className="skills-grid">
         {groups.map((group, index) => (
-          <div className="skill-group" key={group.id || group.slug}>
+          <div className="skill-group" key={group.id || group.slug} data-reveal>
             <span className="skill-number">{String(index + 1).padStart(2, "0")}</span>
             <h3>{group.payload.category || group.title}</h3>
             <p>{group.payload.description}</p>

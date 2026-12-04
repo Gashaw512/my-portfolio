@@ -61,6 +61,41 @@ test("removes the overlay after its reveal transition", () => {
   expect(document.getElementById("portfolio-preloader")).toBeNull();
 });
 
+test("finishes an active entrance before starting the exit", async () => {
+  let finishEntrance;
+  const entrance = {
+    animationName: "preloader-appear",
+    playState: "running",
+    finished: new Promise((resolve) => { finishEntrance = resolve; })
+  };
+  document.body.innerHTML = '<div id="portfolio-preloader" class="portfolio-preloader"></div>';
+  document.documentElement.className = "portfolio-is-loading";
+  const loader = document.getElementById("portfolio-preloader");
+  loader.style.visibility = "visible";
+  loader.getAnimations = jest.fn(() => [entrance]);
+
+  render(<PortfolioPreloader />);
+  expect(loader).not.toHaveClass("is-exiting");
+
+  await act(async () => {
+    finishEntrance();
+    await entrance.finished;
+  });
+  expect(loader).toHaveClass("is-exiting");
+});
+
+test("skips a loader that has not entered before a fast app mount", () => {
+  document.body.innerHTML = '<div id="portfolio-preloader" class="portfolio-preloader"></div>';
+  document.documentElement.className = "portfolio-is-loading";
+  const loader = document.getElementById("portfolio-preloader");
+  loader.style.visibility = "hidden";
+
+  render(<PortfolioPreloader />);
+
+  expect(document.documentElement).toHaveClass("portfolio-is-ready");
+  expect(loader).not.toBeInTheDocument();
+});
+
 test("skips animation when reduced motion is preferred", () => {
   mountPreloader({ reducedMotion: true });
 

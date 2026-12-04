@@ -8,7 +8,7 @@ const HomeAbout = () => {
 
   return (
   <>
-    <section className="intro-section content-wrap" id="perspective">
+    <section className="intro-section content-wrap" id="perspective" data-reveal>
       <div className="section-heading">
         <span className="section-index">01 / PERSPECTIVE</span>
         <h2>Good engineering<br />begins with <em>understanding.</em></h2>
@@ -25,7 +25,7 @@ const HomeAbout = () => {
     </section>
 
     <section className="work-section content-wrap">
-      <div className="work-heading">
+      <div className="work-heading" data-reveal>
         <div>
           <span className="section-index">02 / SELECTED WORK</span>
           <h2>Built around<br /><em>real questions.</em></h2>
@@ -35,7 +35,7 @@ const HomeAbout = () => {
       {error && <p className="content-status" role="status">Showing saved featured work; live content could not be refreshed.</p>}
       <div className="featured-projects">
         {projects.map((project, index) => (
-          <Link className="featured-card" to={`/project/${encodeURIComponent(project.slug)}`} key={project.id || project.slug}>
+          <Link className="featured-card" to={`/project/${encodeURIComponent(project.slug)}`} key={project.id || project.slug} data-reveal>
             {project.payload.imageUrl && <img className="featured-card-image" src={project.payload.imageUrl} alt="" loading="lazy" decoding="async" />}
             {!project.payload.imageUrl && (
               <div className={`featured-card-art featured-card-art-${index + 1}`} aria-hidden="true">
@@ -57,7 +57,7 @@ const HomeAbout = () => {
     </section>
 
     <section className="beyond-section">
-      <div className="content-wrap beyond-inner">
+      <div className="content-wrap beyond-inner" data-reveal>
         <span className="section-index">03 / BEYOND THE CODE</span>
         <div>
           <h2>Technology should<br />make a difference <em>somewhere.</em></h2>
@@ -68,7 +68,7 @@ const HomeAbout = () => {
         </div>
       </div>
     </section>
-    <section className="portfolio-shortcuts content-wrap" aria-label="Explore portfolio sections">
+    <section className="portfolio-shortcuts content-wrap" aria-label="Explore portfolio sections" data-reveal>
       <span className="section-index">04 / FIELD NOTES</span>
       <div>
         <Link to="/experience">Experience <span aria-hidden="true">↗</span></Link>

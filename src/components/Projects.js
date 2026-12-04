@@ -30,7 +30,7 @@ const Projects = () => {
 
   return (
     <div className="page-shell content-wrap">
-      <header className="page-intro">
+      <header className="page-intro" data-reveal>
         <span className="section-index">SELECTED WORK / PROJECT INDEX</span>
         <h1>Ideas made<br /><em>tangible.</em></h1>
         <p>A selection of software and security projects. Each reflects a question, a practical need, or a system I wanted to understand more deeply.</p>
@@ -52,7 +52,7 @@ const Projects = () => {
       {filtered.length > 0 ? (
         <div className="project-grid">
           {filtered.map((project, index) => (
-            <article className={`project-tile project-tile-${(index % 4) + 1}`} key={project.id || project.slug}>
+            <article className={`project-tile project-tile-${(index % 4) + 1}`} key={project.id || project.slug} data-reveal>
               {project.payload.imageUrl
                 ? <img className="project-tile-image" src={project.payload.imageUrl} alt="" loading="lazy" decoding="async" />
                 : <div className={`project-artwork project-artwork-${(index % 4) + 1}`} aria-hidden="true"><span>FIELD NOTE / {String(index + 1).padStart(2, "0")}</span><b>{String(index + 1).padStart(2, "0")}</b><i /></div>}

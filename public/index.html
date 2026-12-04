@@ -37,7 +37,7 @@
       <style>#portfolio-preloader { display: none !important; }</style>
       This portfolio requires JavaScript to display its content.
     </noscript>
-    <div id="portfolio-preloader" class="portfolio-preloader" aria-hidden="true">
+    <div id="portfolio-preloader" class="portfolio-preloader" role="status" aria-live="polite" aria-busy="true">
       <div class="preloader-frame">
         <div class="preloader-meta">
           <span>GK / PERSONAL PORTFOLIO</span>
@@ -46,18 +46,51 @@
         <div class="preloader-monogram">GK<span>.</span></div>
         <div class="preloader-status">LOADING DIGITAL EXPERIENCE</div>
         <div class="preloader-track"><span></span></div>
+        <div id="portfolio-load-error" class="preloader-error" role="alert" hidden>
+          <p class="preloader-error-title">The portfolio could not start.</p>
+          <p>Check your connection, then reload to try again.</p>
+          <button id="portfolio-retry" class="preloader-retry" type="button">Reload portfolio <span aria-hidden="true">↻</span></button>
+        </div>
       </div>
     </div>
     <div id="root"></div>
     <script>
-      window.setTimeout(function () {
+      (function () {
         var root = document.documentElement;
-        if (!root.classList.contains("portfolio-is-loading")) return;
-        root.classList.remove("portfolio-is-loading");
-        root.classList.add("portfolio-is-ready");
         var loader = document.getElementById("portfolio-preloader");
-        if (loader) loader.remove();
-      }, 8000);
+        var error = document.getElementById("portfolio-load-error");
+        var retry = document.getElementById("portfolio-retry");
+
+        function showStartupError() {
+          if (!root.classList.contains("portfolio-is-loading") || !loader || !error) return;
+          var status = loader.querySelector(".preloader-status");
+          if (status) status.textContent = "STARTUP INTERRUPTED";
+          loader.classList.add("is-error");
+          loader.setAttribute("aria-busy", "false");
+          error.hidden = false;
+        }
+
+        if (retry) {
+          retry.addEventListener("click", function () {
+            window.location.reload();
+          });
+        }
+
+        window.addEventListener("error", function (event) {
+          var target = event.target;
+          var failedAppStylesheet = target
+            && target.tagName === "LINK"
+            && target.rel === "stylesheet"
+            && target.href.indexOf(window.location.origin + "/static/css/") === 0;
+          if (target === window
+            || (target && target.tagName === "SCRIPT")
+            || failedAppStylesheet) {
+            showStartupError();
+          }
+        }, true);
+        window.addEventListener("unhandledrejection", showStartupError);
+        window.setTimeout(showStartupError, 8000);
+      })();
     </script>
   </body>
 </html>

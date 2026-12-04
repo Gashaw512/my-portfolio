@@ -10,19 +10,39 @@ export default function PortfolioPreloader() {
       && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let removeTimer;
 
+    if (loader && loader.classList.contains("is-error")) return undefined;
+
     root.classList.remove("portfolio-is-loading");
     root.classList.add("portfolio-is-ready");
 
     if (!loader) return undefined;
+    loader.setAttribute("aria-busy", "false");
     if (prefersReducedMotion) {
       loader.remove();
       return undefined;
     }
 
-    loader.classList.add("is-exiting");
-    removeTimer = window.setTimeout(() => loader.remove(), EXIT_DURATION_MS);
+    let active = true;
+    const beginExit = () => {
+      if (!active || !loader.isConnected || loader.classList.contains("is-error")) return;
+      loader.classList.add("is-exiting");
+      removeTimer = window.setTimeout(() => loader.remove(), EXIT_DURATION_MS);
+    };
+    const isVisible = window.getComputedStyle(loader).visibility !== "hidden";
+    const entrance = typeof loader.getAnimations === "function"
+      ? loader.getAnimations().find((animation) => animation.animationName === "preloader-appear")
+      : null;
+
+    if (!isVisible) {
+      loader.remove();
+    } else if (entrance && entrance.playState === "running") {
+      entrance.finished.then(beginExit, beginExit);
+    } else {
+      beginExit();
+    }
 
     return () => {
+      active = false;
       window.clearTimeout(removeTimer);
     };
   }, []);

@@ -41,7 +41,7 @@ const ContactForm = () => {
   }
 
   return (
-    <div className="contact-options">
+    <div className="contact-options" data-reveal>
       <div className="contact-social-links" aria-label="Contact links">
         {links.map((link) => (
           <a href={link.href} target={link.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" key={link.number}>

@@ -19,9 +19,9 @@ const AboutHeader = () => (
       </p>
     </div>
     <div className="about-principles">
-      <div><span>01</span><strong>Understand the context</strong><p>Start with the people, constraints, and problem.</p></div>
-      <div><span>02</span><strong>Build with intention</strong><p>Choose approaches that are useful and maintainable.</p></div>
-      <div><span>03</span><strong>Question the result</strong><p>Test assumptions and improve what does not hold up.</p></div>
+      <div data-reveal><span>01</span><strong>Understand the context</strong><p>Start with the people, constraints, and problem.</p></div>
+      <div data-reveal><span>02</span><strong>Build with intention</strong><p>Choose approaches that are useful and maintainable.</p></div>
+      <div data-reveal><span>03</span><strong>Question the result</strong><p>Test assumptions and improve what does not hold up.</p></div>
     </div>
   </div>
 );

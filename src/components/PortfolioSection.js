@@ -45,7 +45,7 @@ function EntryContent({ kind, entry }) {
   const payload = entry.payload || {};
   if (kind === "skills") {
     return (
-      <article className="portfolio-card skill-group">
+      <article className="portfolio-card skill-group" data-reveal>
         <span className="skill-number">{payload.category}</span>
         <h2>{entry.title}</h2>
         {payload.description && <p>{payload.description}</p>}
@@ -56,7 +56,7 @@ function EntryContent({ kind, entry }) {
   if (kind === "experience") {
     const dates = `${payload.startDate}${payload.present ? " — Present" : payload.endDate ? ` — ${payload.endDate}` : ""}`;
     return (
-      <article className="experience-entry">
+      <article className="experience-entry" data-reveal>
         <div className="experience-entry-meta">
           <span className="experience-index">{payload.employmentType || "PROFESSIONAL EXPERIENCE"}</span>
           {payload.location && <span className="experience-location">{payload.location}</span>}
@@ -78,7 +78,7 @@ function EntryContent({ kind, entry }) {
   }
   if (kind === "education") {
     return (
-      <article className="portfolio-card">
+      <article className="portfolio-card" data-reveal>
         <span className="section-index">{payload.fieldOfStudy || "EDUCATION"}</span>
         <h2>{payload.qualification || entry.title}</h2>
         <h3>{payload.institution}</h3>
@@ -90,7 +90,7 @@ function EntryContent({ kind, entry }) {
   }
   if (kind === "certifications") {
     return (
-      <article className="portfolio-card">
+      <article className="portfolio-card" data-reveal>
         <span className="section-index">{payload.issuer || "CERTIFICATION"}{payload.issueDate ? ` / ${payload.issueDate}` : ""}</span>
         <h2>{entry.title}</h2>
         {payload.description && <p>{payload.description}</p>}
@@ -103,7 +103,7 @@ function EntryContent({ kind, entry }) {
   }
   if (kind === "publications") {
     return (
-      <article className="portfolio-card publication-card">
+      <article className="portfolio-card publication-card" data-reveal>
         {payload.imageUrl && <img src={payload.imageUrl} alt="" loading="lazy" decoding="async" />}
         <span className="section-index">{payload.category || "PUBLICATION"}{payload.publicationDate ? ` / ${payload.publicationDate}` : ""}</span>
         <h2>{entry.title}</h2>
@@ -115,7 +115,7 @@ function EntryContent({ kind, entry }) {
     );
   }
   return (
-    <article className="portfolio-card">
+    <article className="portfolio-card" data-reveal>
       <span className="section-index">{payload.category || "PROFESSIONAL ACTIVITY"}{payload.date ? ` / ${payload.date}` : ""}</span>
       <h2>{entry.title}</h2>
       {payload.organization && <h3>{payload.organization}</h3>}
@@ -132,7 +132,7 @@ export default function PortfolioSection({ kind }) {
 
   return (
     <main className={`page-shell content-wrap portfolio-section-page portfolio-section-${kind}`}>
-      <header className="page-intro">
+      <header className="page-intro" data-reveal>
         <span className="section-index">{page.index}</span>
         <h1>{page.heading}</h1>
         <p>{page.description}</p>

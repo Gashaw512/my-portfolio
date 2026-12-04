@@ -105,7 +105,11 @@ async function requireAdmin(req, dependencies = {}) {
     error.cause = cause;
     throw error;
   }
-  if (authError && authError.status !== 401) {
+  const invalidSession = authError && (
+    authError.status === 401 ||
+    (authError.status === 403 && authError.code === "bad_jwt")
+  );
+  if (authError && !invalidSession) {
     const error = new Error("Supabase authentication service request failed.");
     error.status = 503;
     error.code = authError.code || "AUTH_SERVICE_UNAVAILABLE";

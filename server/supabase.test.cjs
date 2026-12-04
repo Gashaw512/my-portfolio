@@ -203,6 +203,29 @@ test("expired access tokens are rejected before allowlist lookup", async () => {
   });
 });
 
+test("Supabase bad_jwt responses are rejected as invalid sessions", async () => {
+  await withSupabaseEnvironment(async () => {
+    let allowlistChecked = false;
+    await assert.rejects(requireAdmin({
+      headers: { authorization: "Bearer malformed-access-token" }
+    }, {
+      createAuthClient: () => ({
+        auth: {
+          getUser: async () => ({
+            data: { user: null },
+            error: { status: 403, code: "bad_jwt" }
+          })
+        }
+      }),
+      createServiceClient: () => {
+        allowlistChecked = true;
+        return allowlistClient(userId);
+      }
+    }), (error) => error.status === 401 && /expired/i.test(error.publicMessage));
+    assert.equal(allowlistChecked, false);
+  });
+});
+
 test("authenticated ordinary users are denied before admin data is returned", async () => {
   await withSupabaseEnvironment(async () => {
     const ordinaryUserId = "00000000-0000-4000-8000-000000000002";

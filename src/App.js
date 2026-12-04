@@ -1,7 +1,7 @@
 import React from "react";
+import "bootstrap/dist/css/bootstrap.min.css";
 import "./App.css";
 import "./style.css";
-import "bootstrap/dist/css/bootstrap.min.css";
 import NavBar from "./components/Navbar";
 import Home from "./components/Home/Home";
 import Project from "./components/Projects";

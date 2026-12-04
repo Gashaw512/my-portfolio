@@ -2,6 +2,10 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "./App";
 
+afterEach(() => {
+  window.history.replaceState({}, "", "/");
+});
+
 jest.mock("./hooks/usePublicContent", () => ({
   __esModule: true,
   default: () => ({ items: [], loading: false, error: "" })
@@ -34,4 +38,15 @@ test("an expired Supabase callback opens admin sign-in with recovery guidance", 
 
   unmount();
   window.history.replaceState({}, "", "/");
+});
+
+test.each([
+  ["/experience", /work shaped by/i],
+  ["/project/unavailable", /project not/i]
+])("%s content stays within the page's single main landmark", async (path, heading) => {
+  window.history.replaceState({}, "", path);
+  render(<App />);
+
+  expect(await screen.findByRole("heading", { name: heading, level: 1 })).toBeInTheDocument();
+  expect(document.querySelectorAll("main")).toHaveLength(1);
 });

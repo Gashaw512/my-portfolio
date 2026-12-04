@@ -123,3 +123,23 @@ test("skips animation when reduced motion is preferred", () => {
   expect(document.documentElement).toHaveClass("portfolio-is-ready");
   expect(document.getElementById("portfolio-preloader")).toBeNull();
 });
+
+test("recovers from the startup error state when the app mounts late", () => {
+  document.body.innerHTML = `
+    <div id="portfolio-preloader" class="portfolio-preloader is-error">
+      <div class="preloader-status">STARTUP INTERRUPTED</div>
+      <div id="portfolio-load-error" role="alert">The portfolio could not start.</div>
+    </div>
+  `;
+  document.documentElement.className = "portfolio-is-loading";
+
+  render(<PortfolioPreloader />);
+
+  const loader = document.getElementById("portfolio-preloader");
+  expect(document.documentElement).toHaveClass("portfolio-is-ready");
+  expect(loader).not.toHaveClass("is-error");
+  expect(loader).toHaveClass("is-exiting");
+  expect(loader).toHaveAttribute("aria-busy", "false");
+  expect(document.getElementById("portfolio-load-error")).toHaveAttribute("hidden");
+  expect(loader.querySelector(".preloader-status")).toHaveTextContent("LOADING DIGITAL EXPERIENCE");
+});

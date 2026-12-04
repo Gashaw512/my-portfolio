@@ -14,35 +14,54 @@ function DetailSection({ title, children }) {
   );
 }
 
+function hasDetailContent(value) {
+  return Array.isArray(value)
+    ? value.some((item) => typeof item === "string" && item.trim().length > 0)
+    : typeof value === "string" && value.trim().length > 0;
+}
+
 export default function ProjectDetail() {
   const { slug } = useParams();
   const { items, loading, error } = usePublicContent("projects");
   const project = items.find((item) => item.slug === slug);
 
-  if (loading && !project) return <main className="page-shell content-wrap"><p role="status">Loading project…</p></main>;
+  if (loading && !project) return <section className="page-shell content-wrap"><p role="status">Loading project…</p></section>;
   if (!project) {
     return (
-      <main className="page-shell content-wrap">
+      <section className="page-shell content-wrap">
         {error && <p className="content-status" role="alert">Published project details are unavailable. Please try again later.</p>}
         <span className="section-index">PROJECT / NOT FOUND</span>
         <h1>Project not<br /><em>available.</em></h1>
         <Link className="text-link" to="/project">Back to selected work <span aria-hidden="true">↗</span></Link>
-      </main>
+      </section>
     );
   }
 
-  const details = project.payload;
+  const details = project.payload || {};
   const externalLinks = [
     ["GitHub repository", details.githubUrl],
     ["Live demonstration", details.liveUrl],
     ["Documentation", details.documentationUrl]
   ].filter(([, url]) => url);
+  const primaryDetails = [
+    ["Overview", details.overview],
+    ["Problem addressed", details.problem],
+    ["Proposed solution", details.solution],
+    ["Technical architecture", details.architecture],
+    ["My contribution", details.contribution],
+    ["Outcomes and impact", details.outcomes]
+  ].filter(([, content]) => hasDetailContent(content));
+  const secondaryDetails = [
+    ["Key features", details.features],
+    ["Technologies and tools", details.technologies]
+  ].filter(([, content]) => hasDetailContent(content));
+  const hasCaseStudy = primaryDetails.length > 0 || secondaryDetails.length > 0;
 
   return (
-    <main className="page-shell content-wrap project-detail-page">
+    <article className="page-shell content-wrap project-detail-page">
       <Link className="text-link project-back-link" to="/project">← All projects</Link>
       <header className="page-intro">
-        <span className="section-index">{details.category || "PROJECT"} / CASE STUDY</span>
+        <span className="section-index">{details.category || "PROJECT"} / {hasCaseStudy ? "CASE STUDY" : "PROJECT"}</span>
         <h1>{project.title}</h1>
         <p>{details.shortDescription}</p>
         {externalLinks.length > 0 && (
@@ -52,25 +71,17 @@ export default function ProjectDetail() {
         )}
       </header>
       {details.imageUrl && <img className="project-detail-hero" src={details.imageUrl} alt={`${project.title} project`} />}
-      <div className="project-detail-grid">
-        <div>
-          <DetailSection title="Overview">{details.overview}</DetailSection>
-          <DetailSection title="Problem addressed">{details.problem}</DetailSection>
-          <DetailSection title="Proposed solution">{details.solution}</DetailSection>
-          <DetailSection title="Technical architecture">{details.architecture}</DetailSection>
-          <DetailSection title="My contribution">{details.contribution}</DetailSection>
-          <DetailSection title="Outcomes and impact">{details.outcomes}</DetailSection>
+      {hasCaseStudy && (
+        <div className="project-detail-grid">
+          {primaryDetails.length > 0 && <div>{primaryDetails.map(([title, content]) => <DetailSection key={title} title={title}>{content}</DetailSection>)}</div>}
+          {secondaryDetails.length > 0 && <aside className="project-detail-aside">{secondaryDetails.map(([title, content]) => <DetailSection key={title} title={title}>{content}</DetailSection>)}</aside>}
         </div>
-        <aside className="project-detail-aside">
-          <DetailSection title="Key features">{details.features}</DetailSection>
-          <DetailSection title="Technologies and tools">{details.technologies}</DetailSection>
-        </aside>
-      </div>
+      )}
       {(details.screenshots || []).length > 0 && (
         <section className="project-screenshots" aria-label="Project screenshots">
           {details.screenshots.map((src) => <img src={src} alt={`${project.title} screenshot`} loading="lazy" decoding="async" key={src} />)}
         </section>
       )}
-    </main>
+    </article>
   );
 }

@@ -131,7 +131,7 @@ export default function PortfolioSection({ kind }) {
   const listClass = kind === "experience" ? "experience-timeline" : kind === "skills" ? "skills-grid" : "portfolio-card-grid";
 
   return (
-    <main className={`page-shell content-wrap portfolio-section-page portfolio-section-${kind}`}>
+    <section className={`page-shell content-wrap portfolio-section-page portfolio-section-${kind}`}>
       <header className="page-intro" data-reveal>
         <span className="section-index">{page.index}</span>
         <h1>{page.heading}</h1>
@@ -145,6 +145,6 @@ export default function PortfolioSection({ kind }) {
         </div>
       ) : !loading && !error ? <p className="content-empty">No published entries are available yet.</p> : null}
       <div className="portfolio-section-back"><Link to="/">Return to the portfolio home <span aria-hidden="true">↗</span></Link></div>
-    </main>
+    </section>
   );
 }

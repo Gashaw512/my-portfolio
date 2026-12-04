@@ -9,8 +9,15 @@ export default function PortfolioPreloader() {
     const prefersReducedMotion = typeof window.matchMedia === "function"
       && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let removeTimer;
+    const startupFailed = Boolean(loader && loader.classList.contains("is-error"));
 
-    if (loader && loader.classList.contains("is-error")) return undefined;
+    if (startupFailed) {
+      loader.classList.remove("is-error");
+      const error = document.getElementById("portfolio-load-error");
+      const status = loader.querySelector(".preloader-status");
+      if (error) error.hidden = true;
+      if (status) status.textContent = "LOADING DIGITAL EXPERIENCE";
+    }
 
     root.classList.remove("portfolio-is-loading");
     root.classList.add("portfolio-is-ready");
@@ -39,7 +46,9 @@ export default function PortfolioPreloader() {
       && entrance.playState === "running"
       && entrance.currentTime >= entranceDelay;
 
-    if (entrance && entrance.playState === "running" && !entranceHasStarted) {
+    if (startupFailed) {
+      beginExit();
+    } else if (entrance && entrance.playState === "running" && !entranceHasStarted) {
       loader.remove();
     } else if (entrance && entrance.playState === "running") {
       entrance.finished.then(beginExit, beginExit);

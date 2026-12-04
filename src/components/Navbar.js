@@ -1,39 +1,49 @@
-import React, { useState } from "react";
-import { NavLink, Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { NavLink, Link, useLocation } from "react-router-dom";
 
 const NavBar = () => {
   const [open, setOpen] = useState(false);
+  const location = useLocation();
   const closeMenu = () => setOpen(false);
+
+  useEffect(() => {
+    closeMenu();
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") closeMenu();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
     <header className="site-nav">
       <div className="nav-inner">
-        <Link to="/" className="brand-mark" onClick={closeMenu} aria-label="Gashaw Kidanu home">
-          <span className="brand-symbol">GK</span>
+        <Link to="/" className="brand-mark" aria-label="Gashaw Kidanu home">
+          <span className="brand-symbol">GK<span>.</span></span>
           <span className="brand-name">Gashaw Kidanu</span>
         </Link>
-
         <button
           className={`menu-toggle ${open ? "is-open" : ""}`}
           type="button"
           aria-label={open ? "Close navigation" : "Open navigation"}
           aria-expanded={open}
-          onClick={() => setOpen(!open)}
+          aria-controls="primary-navigation"
+          onClick={() => setOpen((value) => !value)}
         >
-          <span />
-          <span />
+          <span /><span />
         </button>
-
-        <nav className={`nav-links ${open ? "is-open" : ""}`} aria-label="Main navigation">
-          <NavLink to="/" end onClick={closeMenu}>Home</NavLink>
-          <NavLink to="/about" onClick={closeMenu}>About</NavLink>
-          <NavLink to="/project" onClick={closeMenu}>Projects</NavLink>
-          <NavLink to="/resume" onClick={closeMenu}>Resume</NavLink>
-          <NavLink to="/contact" className="nav-contact" onClick={closeMenu}>Get in touch <span aria-hidden="true">↗</span></NavLink>
+        <nav id="primary-navigation" className={`nav-links ${open ? "is-open" : ""}`} aria-label="Main navigation">
+          <NavLink to="/" end>Home</NavLink>
+          <NavLink to="/about">About</NavLink>
+          <NavLink to="/project">Work</NavLink>
+          <NavLink to="/resume">CV</NavLink>
+          <NavLink to="/contact" className="nav-contact">Contact <span aria-hidden="true">↗</span></NavLink>
         </nav>
       </div>
     </header>
   );
 };
-
 export default NavBar;

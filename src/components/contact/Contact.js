@@ -1,17 +1,12 @@
-
-import Particle from "../Particle";
 import ContactHeader from "./ContactHeader";
 import ContactForm from "./ContactForm";
-import { Container } from "react-bootstrap";
-const Contact = () => {
-  return (
-    <section className="contact_section">
-      <Particle />
-      <Container className="contact_content">
-        <ContactHeader/>
-        <ContactForm />
-      </Container>
-    </section>
-  );
-};
+
+const Contact = () => (
+  <section className="contact_section content-wrap">
+    <div className="contact_content">
+      <ContactHeader />
+      <ContactForm />
+    </div>
+  </section>
+);
 export default Contact;

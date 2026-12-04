@@ -1,20 +1,12 @@
-import { FaPhone } from "react-icons/fa";
-import { AiOutlineMail } from "react-icons/ai";
-const ContactHeader = () => {
-  return (
-    <>
-      <h1 className="contact_title">GET IN TOUCH </h1>
-      <div className="main-contact">
-      <h6 >
-        {" "}
-        <FaPhone /> Phone:<span> +251 941 623 091</span>
-      </h6>
-      <h6 style={{paddingLeft:'60px'}}>
-        <AiOutlineMail /> Email:{" "}
-        <span className="mailContent">kidanugashaw@gmail.com</span>
-      </h6>
-      </div>
-    </>
-  );
-};
+import React from "react";
+
+const ContactHeader = () => (
+  <div className="contact-intro">
+    <span className="section-index">LET’S CONNECT</span>
+    <h1>Have something<br /><em>in mind?</em></h1>
+    <p>I’m open to thoughtful conversations, technical collaboration, and ideas that are worth exploring.</p>
+    <a className="contact-email" href="mailto:kidanugashaw@gmail.com">kidanugashaw@gmail.com <span aria-hidden="true">↗</span></a>
+  </div>
+);
+
 export default ContactHeader;

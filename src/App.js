@@ -6,7 +6,7 @@ import NavBar from "./components/Navbar";
 import Home from "./components/Home/Home";
 import Footer from "./components/footer";
 import ScrollToTop from "./components/ScrollToTop";
-import { BrowserRouter as Router, Link, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter as Router, Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 const Project = lazy(() => import("./components/Projects"));
 const ProjectDetail = lazy(() => import("./components/ProjectDetail"));
@@ -65,6 +65,60 @@ function NotFound() {
   );
 }
 
+function AuthLinkRedirect() {
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const hashParams = new URLSearchParams(hash.replace(/^#/, ""));
+    const queryParams = new URLSearchParams(search);
+    const errorCode = hashParams.get("error_code") || queryParams.get("error_code") || "";
+    const errorName = hashParams.get("error") || queryParams.get("error") || "";
+    const errorDescription = hashParams.get("error_description") || queryParams.get("error_description") || "";
+    const isExpired = errorCode === "otp_expired" || /(?:otp|link).{0,30}expired|expired.{0,30}(?:otp|link)/i.test(errorDescription);
+
+    if (errorCode || errorName === "access_denied") {
+      navigate(`/admin?auth_error=${isExpired ? "expired" : "invalid"}`, { replace: true });
+      return;
+    }
+
+    const callbackType = (hashParams.get("type") || queryParams.get("type") || "").toLowerCase();
+    const hasCallback = queryParams.has("code") || hashParams.has("access_token");
+    if (!hasCallback) return;
+
+    let active = true;
+    async function completeCallback() {
+      try {
+        const { supabase } = await import("./lib/supabase");
+        if (!active) return;
+        if (!supabase) {
+          navigate("/admin?auth_error=callback", { replace: true });
+          return;
+        }
+
+        const { data, error } = await supabase.auth.getSession();
+        if (!active) return;
+        if (error || !data || !data.session) {
+          navigate("/admin?auth_error=invalid", { replace: true });
+          return;
+        }
+
+        const needsPassword = callbackType === "invite"
+          || callbackType === "recovery"
+          || queryParams.get("recovery") === "1";
+        navigate(needsPassword ? "/admin?recovery=1" : "/admin", { replace: true });
+      } catch {
+        if (active) navigate("/admin?auth_error=callback", { replace: true });
+      }
+    }
+
+    completeCallback();
+    return () => { active = false; };
+  }, [pathname, search, hash, navigate]);
+
+  return null;
+}
+
 function PublicSite() {
   return (
     <>
@@ -101,6 +155,7 @@ function PublicSite() {
 function App() {
   return (
     <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <AuthLinkRedirect />
       <Routes>
         <Route path="/admin/*" element={<Suspense fallback={<main className="admin-shell"><p role="status">Loading workspace…</p></main>}><AdminApp /></Suspense>} />
         <Route path="*" element={<PublicSite />} />

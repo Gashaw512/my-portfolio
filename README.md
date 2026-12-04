@@ -48,17 +48,33 @@ The site remains viewable without Supabase; the current project and skills entri
 1. Create a Supabase project and open its SQL Editor.
 2. Run every file in [`supabase/migrations/`](./supabase/migrations/) in filename order. The first migration creates the content and administrator tables, row-level policies, storage buckets and policies, private CV metadata, contact rate limits, and project/skill seed content. The second adds the verified Wegagen Bank role titles as drafts; it does not invent employment dates or responsibilities.
 3. In Supabase Auth, enable email/password sign-in and email sign-in links, disable public sign-ups, and require email confirmation according to your account policy. Add `https://gashawkidane.vercel.app/admin`, `https://gashawkidane.vercel.app/admin?recovery=1`, and the corresponding local `http://localhost:3000/admin` URLs to the allowed redirect URLs. Confirm the administrator email before using password recovery.
-4. Create/invite the administrator account from the Supabase dashboard. Then add that account to the administrator allowlist in the SQL Editor:
+4. Create the administrator account in Supabase Auth, or use an existing confirmed account. To authorize an existing account, run this idempotent check-and-insert in the Supabase SQL Editor after the first migration. Replace both placeholders; the script refuses to insert unless the Auth user ID, email, and confirmation state match:
 
    ```sql
-   insert into public.admin_users (user_id, email)
-   select id, email
-   from auth.users
-   where lower(email) = lower('YOUR_ADMIN_EMAIL')
-   on conflict (user_id) do update set email = excluded.email;
+   do $$
+   declare
+     target_user_id constant uuid := 'YOUR_CONFIRMED_SUPABASE_USER_ID';
+     target_email constant text := lower('YOUR_CONFIRMED_ADMIN_EMAIL');
+   begin
+     if not exists (
+       select 1
+       from auth.users
+       where id = target_user_id
+         and lower(email) = target_email
+         and email_confirmed_at is not null
+     ) then
+       raise exception 'The user ID and email must match an existing, confirmed Supabase Auth user.';
+     end if;
+
+     insert into public.admin_users (user_id, email)
+     values (target_user_id, target_email)
+     on conflict (user_id) do update
+       set email = excluded.email
+       where public.admin_users.email is distinct from excluded.email;
+   end $$;
    ```
 
-   The signed-in email must correspond to this row. Do not add a public admin sign-up or a frontend-only password check.
+   The signed-in account must correspond to this row. `admin_users` denies direct browser access; use the SQL Editor as the project owner. Do not add a public admin sign-up or a frontend-only password check.
 5. In Supabase Storage, confirm that `portfolio-cv` and `portfolio-upload-staging` are private. The migration configures `portfolio-media` and `portfolio-certificates` as public, read-only asset buckets; validated uploads are copied into them by the authenticated server function. Review the migration's policies before applying it to an existing project.
 6. Configure the React public URL and anon key in `.env.local` for local work. Never use the service-role key in a `REACT_APP_*` variable.
 

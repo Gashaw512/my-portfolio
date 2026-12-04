@@ -33,6 +33,23 @@ function LoginPanel() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const authError = params.get("auth_error");
+    const messages = {
+      expired: "That invitation or recovery link has expired. Request a new sign-in link or password reset below.",
+      invalid: "That sign-in link is invalid or has already been used. Request a fresh link or sign in with your password.",
+      configuration: "The sign-in link could not be completed. Check the Supabase configuration, then request a new link.",
+      callback: "We could not verify that sign-in link. Check your connection and request a new link."
+    };
+    if (!authError) return;
+
+    setError(messages[authError] || messages.invalid);
+    params.delete("auth_error");
+    const query = params.toString();
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+  }, []);
+
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
@@ -79,7 +96,7 @@ function LoginPanel() {
       <p>Sign in to manage portfolio content. Administrator permissions are verified securely on the server.</p>
       {!configured && (
         <p className="admin-alert" role="alert">
-          Supabase is not configured for this deployment. Add the public Supabase URL and anon key to the Vercel project to enable sign-in.
+          Supabase browser authentication is not configured. Add REACT_APP_SUPABASE_URL and REACT_APP_SUPABASE_ANON_KEY to the Vercel project, then redeploy.
         </p>
       )}
       <form onSubmit={submit} className="admin-form">

@@ -23,3 +23,15 @@ test("the footer provides an accessible route to administrator sign-in", async (
   expect(screen.getByLabelText(/administrator password/i)).toHaveAttribute("type", "password");
   expect(screen.getByRole("button", { name: /forgot password/i })).toBeInTheDocument();
 });
+
+test("an expired Supabase callback opens admin sign-in with recovery guidance", async () => {
+  window.history.replaceState({}, "", "/?error=access_denied&error_code=otp_expired&error_description=Email%20link%20has%20expired");
+  const { unmount } = render(<App />);
+
+  expect(await screen.findByText(/invitation or recovery link has expired/i)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /forgot password/i })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /email a sign-in link/i })).toBeInTheDocument();
+
+  unmount();
+  window.history.replaceState({}, "", "/");
+});

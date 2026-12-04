@@ -4,6 +4,10 @@ function getSupabaseUrl() {
   return process.env.SUPABASE_URL || process.env.REACT_APP_SUPABASE_URL;
 }
 
+function getServiceKey() {
+  return process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+}
+
 function createPublicClient(dependencies = {}) {
   const url = getSupabaseUrl();
   const key = process.env.SUPABASE_ANON_KEY || process.env.REACT_APP_SUPABASE_ANON_KEY;
@@ -20,9 +24,9 @@ function createPublicClient(dependencies = {}) {
   });
 }
 
-function createServiceClient() {
+function createServiceClient(dependencies = {}) {
   const url = getSupabaseUrl();
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = getServiceKey();
   if (!url || !key) {
     const error = new Error("Supabase server configuration is incomplete.");
     error.status = 503;
@@ -30,7 +34,8 @@ function createServiceClient() {
     error.publicMessage = "Administrator verification is temporarily unavailable.";
     throw error;
   }
-  return createClient(url, key, {
+  const clientFactory = dependencies.createClient || createClient;
+  return clientFactory(url, key, {
     auth: { autoRefreshToken: false, persistSession: false }
   });
 }
@@ -77,7 +82,7 @@ async function requireAdmin(req, dependencies = {}) {
 
   const url = getSupabaseUrl();
   const anonKey = process.env.SUPABASE_ANON_KEY || process.env.REACT_APP_SUPABASE_ANON_KEY;
-  if (!url || !anonKey || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (!url || !anonKey || !getServiceKey()) {
     const error = new Error("Supabase server configuration is incomplete.");
     error.status = 503;
     error.code = "SUPABASE_SERVER_CONFIGURATION_MISSING";
@@ -122,4 +127,4 @@ async function requireAdmin(req, dependencies = {}) {
   return { client: service, user: userData.user };
 }
 
-module.exports = { assertAdmin, createPublicClient, createServiceClient, getBearerToken, requireAdmin };
+module.exports = { assertAdmin, createPublicClient, createServiceClient, getBearerToken, getServiceKey, requireAdmin };

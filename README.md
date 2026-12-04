@@ -106,7 +106,7 @@ Copy `.env.example` and replace placeholders. Configure the same values in Verce
 | Public website | `REACT_APP_SUPABASE_ANON_KEY` | Public by design; Production and Preview (Development for local `vercel dev`); protect data with RLS | Live public content and browser authentication |
 | Server content and auth | `SUPABASE_URL` | Server-only; Production and Preview (Development for local `vercel dev`) | Any Supabase-backed Vercel function |
 | Server content and auth | `SUPABASE_ANON_KEY` | Server-only; Production and Preview (Development for local `vercel dev`) | Public published-content reads (subject to RLS) and server-side access-token verification |
-| Server content and auth | `SUPABASE_SERVICE_ROLE_KEY` | **Secret, server-only**; Production and Preview as needed (Development only in a local server environment) | Administrator allowlist lookup and privileged CMS operations; obtain from Supabase API settings |
+| Server content and auth | `SUPABASE_SECRET_KEY` | **Secret, server-only**; Production and Preview as needed (Development only in a local server environment) | Administrator allowlist lookup and privileged CMS operations; legacy `SUPABASE_SERVICE_ROLE_KEY` is also supported |
 | Optional contact delivery | `RESEND_API_KEY` | **Secret, server-only**; Production and Preview if contact delivery is enabled | Sending contact form messages; obtain from Resend |
 | Optional contact delivery | `CONTACT_TO_EMAIL` | Server-only; same environments as Resend | Destination mailbox |
 | Optional contact delivery | `CONTACT_FROM_EMAIL` | Server-only; same environments as Resend | Sender address on a domain verified with Resend |

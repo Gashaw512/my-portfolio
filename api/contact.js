@@ -1,6 +1,6 @@
 const crypto = require("node:crypto");
 const { z } = require("zod");
-const { createServiceClient } = require("../server/supabase");
+const { createServiceClient, getServiceKey } = require("../server/supabase");
 const { methodNotAllowed, readJson, sendFailure, sendJson } = require("../server/http");
 
 const contactSchema = z.object({
@@ -55,7 +55,7 @@ module.exports = async function handler(req, res) {
 
     const client = createServiceClient();
     const keyHash = crypto
-      .createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY)
+      .createHmac("sha256", getServiceKey())
       .update(requestIp(req))
       .digest("hex");
     const { data: allowed, error: limitError } = await client.rpc("consume_contact_rate_limit", {

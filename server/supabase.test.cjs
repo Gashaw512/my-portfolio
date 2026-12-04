@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { assertAdmin, createPublicClient, getBearerToken, requireAdmin } = require("./supabase");
+const { assertAdmin, createPublicClient, createServiceClient, getBearerToken, requireAdmin } = require("./supabase");
 const { sendFailure } = require("./http");
 
 const userId = "00000000-0000-4000-8000-000000000001";
@@ -31,10 +31,11 @@ function allowlistClient(matchingId, expectedUserId = matchingId) {
 }
 
 async function withSupabaseEnvironment(run) {
-  const names = ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"];
+  const names = ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY"];
   const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
   process.env.SUPABASE_URL = "https://example.supabase.co";
   process.env.SUPABASE_ANON_KEY = "test-anon-key";
+  delete process.env.SUPABASE_SECRET_KEY;
   process.env.SUPABASE_SERVICE_ROLE_KEY = "test-server-key";
   try {
     await run();
@@ -66,11 +67,53 @@ test("public database reads use the anon key without requiring service-role acce
   });
 });
 
+test("service clients use the current Supabase secret key server-side", async () => {
+  await withSupabaseEnvironment(async () => {
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    process.env.SUPABASE_SECRET_KEY = "test-secret-key";
+    let clientOptions;
+    const client = createServiceClient({
+      createClient: (...args) => {
+        clientOptions = args;
+        return { service: true };
+      }
+    });
+
+    assert.deepEqual(client, { service: true });
+    assert.equal(clientOptions[0], "https://example.supabase.co");
+    assert.equal(clientOptions[1], "test-secret-key");
+  });
+});
+
+test("service clients continue to support the legacy service-role key", async () => {
+  await withSupabaseEnvironment(async () => {
+    let clientOptions;
+    createServiceClient({
+      createClient: (...args) => {
+        clientOptions = args;
+        return { service: true };
+      }
+    });
+
+    assert.equal(clientOptions[1], "test-server-key");
+  });
+});
+
 test("admin APIs reject requests without a bearer token", () => {
   assert.throws(
     () => getBearerToken({ headers: {} }),
     (error) => error.status === 401
   );
+});
+
+test("admin verification reports unavailable when no server secret key is configured", async () => {
+  await withSupabaseEnvironment(async () => {
+    delete process.env.SUPABASE_SECRET_KEY;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    await assert.rejects(requireAdmin({
+      headers: { authorization: "Bearer verified-access-token" }
+    }), (error) => error.status === 503 && error.code === "SUPABASE_SERVER_CONFIGURATION_MISSING");
+  });
 });
 
 test("admin APIs reject authenticated users that are not on the admin list", async () => {
@@ -113,6 +156,28 @@ test("admin verification authenticates the bearer token and authorizes by the re
     });
 
     assert.equal(verifiedToken, "verified-access-token");
+    assert.equal(result.user, user);
+    assert.equal(result.client, serviceClient);
+  });
+});
+
+test("admin verification accepts the current Supabase secret key variable", async () => {
+  await withSupabaseEnvironment(async () => {
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    process.env.SUPABASE_SECRET_KEY = "test-secret-key";
+    const user = { id: userId, email: "ADMIN@example.com" };
+    const serviceClient = allowlistClient(userId);
+    const result = await requireAdmin({
+      headers: { authorization: "Bearer verified-access-token" }
+    }, {
+      createAuthClient: () => ({
+        auth: {
+          getUser: async () => ({ data: { user }, error: null })
+        }
+      }),
+      createServiceClient: () => serviceClient
+    });
+
     assert.equal(result.user, user);
     assert.equal(result.client, serviceClient);
   });

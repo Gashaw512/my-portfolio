@@ -567,6 +567,7 @@ export default function AdminPage() {
   const [verified, setVerified] = useState(false);
   const [checking, setChecking] = useState(false);
   const [verificationError, setVerificationError] = useState("");
+  const [verificationAttempt, setVerificationAttempt] = useState(0);
   const [section, setSection] = useState("dashboard");
   const [items, setItems] = useState([]);
   const [kind, setKind] = useState("projects");
@@ -606,7 +607,7 @@ export default function AdminPage() {
       })
       .finally(() => { if (active) setChecking(false); });
     return () => { active = false; };
-  }, [session, refreshItems]);
+  }, [session, refreshItems, verificationAttempt]);
 
   async function saveEntry(draft) {
     setBusy(true);
@@ -698,7 +699,10 @@ export default function AdminPage() {
           <span className="section-index">ACCESS / RESTRICTED</span>
           <h1>Administrator<br /><em>verification required.</em></h1>
           <p>{verificationError || "This account does not have permission to manage portfolio content."}</p>
-          <button type="button" className="admin-quiet-button" onClick={handleSignOut}>Sign out</button>
+          <div className="admin-verification-actions">
+            <button type="button" className="admin-quiet-button" onClick={() => setVerificationAttempt((attempt) => attempt + 1)}>Try verification again</button>
+            <button type="button" className="admin-quiet-button" onClick={handleSignOut}>Sign out</button>
+          </div>
         </section>
       </main>
     );

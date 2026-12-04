@@ -10,6 +10,8 @@ function createServiceClient() {
   if (!url || !key) {
     const error = new Error("Supabase server configuration is incomplete.");
     error.status = 503;
+    error.code = "SUPABASE_SERVER_CONFIGURATION_MISSING";
+    error.publicMessage = "Administrator verification is temporarily unavailable.";
     throw error;
   }
   return createClient(url, key, {
@@ -21,8 +23,10 @@ function getBearerToken(req) {
   const authorization = req.headers.authorization || "";
   const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
   if (!tokenMatch) {
-    const error = new Error("Sign in with an authorized administrator account.");
+    const error = new Error("An access token is required.");
     error.status = 401;
+    error.code = "AUTH_REQUIRED";
+    error.publicMessage = "Sign in to continue.";
     throw error;
   }
   return tokenMatch[1];
@@ -35,15 +39,24 @@ async function assertAdmin(client, user) {
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (adminError) throw adminError;
+  if (adminError) {
+    const error = new Error("Administrator allowlist lookup failed.");
+    error.status = 503;
+    error.code = "ADMIN_ALLOWLIST_LOOKUP_FAILED";
+    error.publicMessage = "Administrator verification is temporarily unavailable.";
+    error.cause = adminError;
+    throw error;
+  }
   if (!admin) {
     const error = new Error("This account is not authorized to manage the portfolio.");
     error.status = 403;
+    error.code = "ADMIN_NOT_ALLOWLISTED";
+    error.publicMessage = "Your account is authenticated but is not authorized as an administrator.";
     throw error;
   }
 }
 
-async function requireAdmin(req) {
+async function requireAdmin(req, dependencies = {}) {
   const token = getBearerToken(req);
 
   const url = getSupabaseUrl();
@@ -51,20 +64,43 @@ async function requireAdmin(req) {
   if (!url || !anonKey || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const error = new Error("Supabase server configuration is incomplete.");
     error.status = 503;
+    error.code = "SUPABASE_SERVER_CONFIGURATION_MISSING";
+    error.publicMessage = "Administrator verification is temporarily unavailable.";
     throw error;
   }
 
-  const authClient = createClient(url, anonKey, {
+  const authClient = (dependencies.createAuthClient || (() => createClient(url, anonKey, {
     auth: { autoRefreshToken: false, persistSession: false }
-  });
-  const { data: userData, error: authError } = await authClient.auth.getUser(token);
-  if (authError || !userData.user) {
-    const error = new Error("Your session is invalid or has expired. Sign in again.");
+  })))();
+  let userData;
+  let authError;
+  try {
+    ({ data: userData, error: authError } = await authClient.auth.getUser(token));
+  } catch (cause) {
+    const error = new Error("Supabase authentication service request failed.");
+    error.status = 503;
+    error.code = "AUTH_SERVICE_UNAVAILABLE";
+    error.publicMessage = "Unable to connect to the authentication service. Please try again.";
+    error.cause = cause;
+    throw error;
+  }
+  if (authError && authError.status !== 401) {
+    const error = new Error("Supabase authentication service request failed.");
+    error.status = 503;
+    error.code = authError.code || "AUTH_SERVICE_UNAVAILABLE";
+    error.publicMessage = "Unable to connect to the authentication service. Please try again.";
+    error.cause = authError;
+    throw error;
+  }
+  if (authError || !userData || !userData.user) {
+    const error = new Error("The access token is invalid or has expired.");
     error.status = 401;
+    error.code = "AUTH_SESSION_INVALID";
+    error.publicMessage = "Session expired. Please sign in again.";
     throw error;
   }
 
-  const service = createServiceClient();
+  const service = (dependencies.createServiceClient || createServiceClient)();
   await assertAdmin(service, userData.user);
 
   return { client: service, user: userData.user };

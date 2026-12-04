@@ -3,6 +3,13 @@ import { supabase } from "../lib/supabase";
 
 const AuthContext = createContext(null);
 
+function getAuthFailureMessage(error, fallback) {
+  if (error && (error.status >= 500 || error.name === "AuthRetryableFetchError")) {
+    return "Unable to connect to the authentication service. Please try again.";
+  }
+  return fallback;
+}
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [ready, setReady] = useState(false);
@@ -49,30 +56,30 @@ export function AuthProvider({ children }) {
         email,
         options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/admin` }
       });
-      if (error) throw new Error("Sign-in email could not be sent. Confirm that your admin account exists and email sign-in is enabled.");
+      if (error) throw new Error(getAuthFailureMessage(error, "Sign-in email could not be sent. Confirm that your admin account exists and email sign-in is enabled."));
     },
     signInWithPassword: async (email, password) => {
       if (!supabase) throw new Error("Supabase authentication is not configured.");
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw new Error("Sign-in could not be completed. Check your email and password, then try again.");
+      if (error) throw new Error(getAuthFailureMessage(error, "Sign-in could not be completed. Check your email and password, then try again."));
     },
     requestPasswordReset: async (email) => {
       if (!supabase) throw new Error("Supabase authentication is not configured.");
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/admin?recovery=1`
       });
-      if (error) throw new Error("The password-reset email could not be sent. Please try again.");
+      if (error) throw new Error(getAuthFailureMessage(error, "The password-reset email could not be sent. Please try again."));
     },
     updatePassword: async (password) => {
       if (!supabase) throw new Error("Supabase authentication is not configured.");
       const { error } = await supabase.auth.updateUser({ password });
-      if (error) throw new Error("The password could not be updated. Please try again.");
+      if (error) throw new Error(getAuthFailureMessage(error, "The password could not be updated. Please try again."));
       setRecoveryPending(false);
     },
     signOut: async () => {
       if (!supabase) return;
       const { error } = await supabase.auth.signOut();
-      if (error) throw new Error("Sign out could not be completed. Try again.");
+      if (error) throw new Error(getAuthFailureMessage(error, "Sign out could not be completed. Try again."));
     }
   }), [session, ready, recoveryPending]);
 

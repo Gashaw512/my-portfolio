@@ -62,6 +62,11 @@ module.exports = async function handler(req, res) {
     }
     return sendJson(res, req.method === "POST" ? 201 : 200, { item: result.data });
   } catch (error) {
-    return sendFailure(res, error, "Admin portfolio content request failed");
+    return sendFailure(
+      res,
+      error,
+      "Admin portfolio content request failed",
+      "The administrator workspace is temporarily unavailable. Please try again."
+    );
   }
 };

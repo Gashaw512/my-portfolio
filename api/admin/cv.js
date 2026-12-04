@@ -81,6 +81,11 @@ module.exports = async function handler(req, res) {
     if (deleteError) throw deleteError;
     return sendJson(res, 200, { deleted: true });
   } catch (error) {
-    return sendFailure(res, error, "Admin CV request failed");
+    return sendFailure(
+      res,
+      error,
+      "Admin CV request failed",
+      "The administrator workspace is temporarily unavailable. Please try again."
+    );
   }
 };

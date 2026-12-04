@@ -64,6 +64,11 @@ module.exports = async function handler(req, res) {
     const { data: publicUrl } = client.storage.from(metadata.bucket).getPublicUrl(destinationPath);
     return sendJson(res, 201, { url: publicUrl.publicUrl, contentType: actualType, size: bytes.length });
   } catch (error) {
-    return sendFailure(res, error, "Admin media upload failed");
+    return sendFailure(
+      res,
+      error,
+      "Admin media upload failed",
+      "The administrator workspace is temporarily unavailable. Please try again."
+    );
   }
 };

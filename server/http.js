@@ -36,15 +36,25 @@ function readJson(req, maxBytes) {
   return body;
 }
 
-function sendFailure(res, error, context) {
+function sendFailure(res, error, context, fallbackPublicMessage) {
   const status = Number.isInteger(error && error.status) ? error.status : 500;
   if (status >= 500) {
+    const diagnostic = error && error.cause ? error.cause : error;
     console.error(context, {
-      code: error && error.code ? error.code : "INTERNAL_ERROR",
-      message: error && error.message ? error.message : "Unexpected error"
+      code: diagnostic && diagnostic.code ? diagnostic.code : error && error.code ? error.code : "INTERNAL_ERROR",
+      message: diagnostic && diagnostic.message ? diagnostic.message : "Unexpected error"
     });
   }
-  const message = status >= 500 ? "The request could not be completed. Please try again later." : error.message;
+  let message;
+  if (error && error.publicMessage) {
+    message = error.publicMessage;
+  } else if (status >= 500 && fallbackPublicMessage) {
+    message = fallbackPublicMessage;
+  } else if (status >= 500) {
+    message = "The request could not be completed. Please try again later.";
+  } else {
+    message = error.message;
+  }
   return sendJson(res, status, { error: message });
 }
 

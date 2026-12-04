@@ -3,11 +3,11 @@
   --paper-deep: #e6e0d4;
   --ink: #1c292d;
   --ink-soft: #314247;
-  --muted: #667276;
+  --muted: #58666a;
   --line: rgba(28, 41, 45, .16);
   --accent: #1c5960;
   --accent-soft: #d5e0d9;
-  --signal: #d66a4c;
+  --signal: #9e422e;
   --mono: "DM Mono", monospace;
   --display: "Manrope", sans-serif;
   --body: "DM Sans", sans-serif;
@@ -214,7 +214,7 @@ body { background: var(--paper); color: var(--ink); }
   .beyond-section { padding: 72px 0; }
   .page-shell { padding-top: 65px; padding-bottom: 80px; }
   .page-intro { padding: 20px 0 42px; }
-  .page-intro h1, .about-page-intro h1, .contact-intro h1 { font-size: clamp(54px, 15vw, 76px); letter-spacing: -.075em; }
+  .page-intro h1, .about-page-intro h1, .contact-intro h1 { font-size: clamp(44px, 13.5vw, 76px); letter-spacing: -.075em; }
   .project-index-note { gap: 15px; font-size: 7px; }
   .project-tile { min-height: 295px; padding: 22px; }
   .about-page-intro { padding: 70px 0 65px; }

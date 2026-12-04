@@ -7,6 +7,11 @@ module.exports = async function handler(req, res) {
     const { user } = await requireAdmin(req);
     return sendJson(res, 200, { email: user.email || "" });
   } catch (error) {
-    return sendFailure(res, error, "Admin session verification failed");
+    return sendFailure(
+      res,
+      error,
+      "Admin session verification failed",
+      "Administrator verification is temporarily unavailable."
+    );
   }
 };

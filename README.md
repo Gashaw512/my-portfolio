@@ -75,8 +75,24 @@ The site remains viewable without Supabase; the current project and skills entri
    ```
 
    The signed-in account must correspond to this row. `admin_users` denies direct browser access; use the SQL Editor as the project owner. Do not add a public admin sign-up or a frontend-only password check.
-5. In Supabase Storage, confirm that `portfolio-cv` and `portfolio-upload-staging` are private. The migration configures `portfolio-media` and `portfolio-certificates` as public, read-only asset buckets; validated uploads are copied into them by the authenticated server function. Review the migration's policies before applying it to an existing project.
-6. Configure the React public URL and anon key in `.env.local` for local work. Never use the service-role key in a `REACT_APP_*` variable.
+6. To verify that the Auth user and allowlist row actually match, run this read-only diagnostic in the Supabase SQL Editor. It returns no password, token, or secret:
+
+   ```sql
+   select
+     u.id as auth_user_id,
+     u.email as auth_email,
+     (u.email_confirmed_at is not null) as email_confirmed,
+     a.user_id as admin_user_id,
+     a.email as admin_email,
+     (a.user_id is not null) as is_allowlisted
+   from auth.users as u
+   left join public.admin_users as a on a.user_id = u.id
+   where lower(u.email) = lower('kidanugashaw@gmail.com');
+   ```
+
+   Exactly one row with `email_confirmed = true` and `is_allowlisted = true` is expected. No matching Auth row means the address differs from the actual Supabase Auth email. A matching Auth row with `is_allowlisted = false` means the insert selected no user; SQL Editor may still report a successful statement with no rows returned. If there are multiple rows, compare the authenticated UUID shown here with `admin_user_id` and authorize only the intended account.
+7. In Supabase Storage, confirm that `portfolio-cv` and `portfolio-upload-staging` are private. The migration configures `portfolio-media` and `portfolio-certificates` as public, read-only asset buckets; validated uploads are copied into them by the authenticated server function. Review the migration's policies before applying it to an existing project.
+8. Configure the React public URL and anon key in `.env.local` for local work. Never use the service-role key in a `REACT_APP_*` variable.
 
 The migration can also be applied through the Supabase CLI by linking the project and pushing migrations. Keep a database backup before applying schema changes to an existing project.
 
@@ -114,7 +130,9 @@ If an email link does not arrive, verify that the Auth email provider, redirect 
 
 The verified public production origin is `https://gashawkidane.vercel.app`. Connect the repository to Vercel with `master` as the production branch. Vercel detects the Create React App build and `api/` functions; the build command is `npm run build`, the output directory is `build`, and `/sitemap.xml` rewrites to the sitemap function. Vercel provides HTTPS for the deployment. The SPA serves `/admin` directly; API functions are under `/api/`.
 
-Add the environment variables above to the required Vercel environments, apply every migration in order, and verify `/admin`, `/api/content?kind=projects`, `/api/cv`, and `/sitemap.xml` after deployment. At the time of this audit, `/admin` returned the app successfully, but `/api/content?kind=experience` and `/api/sitemap` returned HTTP 503. This indicates the production server-side Supabase configuration or project connection still needs to be completed; the Vercel dashboard settings and live Supabase project were not accessible for direct inspection. The contact form also cannot send messages until Resend is configured with a verified sender.
+Add the environment variables above to the required Vercel environments, apply every migration in order, and verify `/admin`, `/api/content?kind=projects`, `/api/cv`, and `/sitemap.xml` after deployment. The live production site was reachable during this repair, but `/api/content?kind=projects` and `/api/content?kind=experience` returned HTTP 500 while `/admin` returned HTTP 200. This confirms a production server-function failure, but does not by itself distinguish missing/mismatched server environment variables from a Supabase/database failure; Vercel settings and Supabase project logs must be checked to determine which. The contact form also cannot send messages until Resend is configured with a verified sender.
+
+Admin API authorization is checked on the server for every request: the access token is verified by Supabase Auth and the resulting user UUID must match `admin_users.user_id`. Missing/expired sessions return HTTP 401, signed-in non-admin users return HTTP 403, and unavailable verification dependencies return HTTP 503 with a safe message; none of these cases bypasses RLS. After deployment, verify an admin login and dashboard refresh using the intended allowlisted account. Anonymous and ordinary-user requests to `/api/admin/*` must remain rejected.
 
 The existing repository CV is a public fallback used until an active CV is published through private storage. Treat that bundled file as intentionally public; do not put confidential or unpublished material in it. Previously uploaded CV versions remain in the private storage bucket.
 

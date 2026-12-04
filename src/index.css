@@ -1,31 +1,23 @@
-* {
-  box-sizing: border-box;
-}
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
-html {
-  scroll-behavior: smooth;
-  background: #0b1112;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  background: #0b1112;
-  color: #e9efeb;
-  font-family: "DM Sans", "Segoe UI", sans-serif;
-  -webkit-font-smoothing: antialiased;
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #1c292d;
+  background: #f0ece3;
+  font-synthesis: none;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
-
-button, a {
-  font: inherit;
-}
-
-a {
-  color: inherit;
-}
-
-::selection {
-  color: #0b1112;
-  background: #c8ef78;
+* { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; background: #f0ece3; }
+body { margin: 0; min-width: 320px; background: #f0ece3; color: #1c292d; font-family: "DM Sans", sans-serif; }
+button, a { font: inherit; }
+a { color: inherit; }
+button { color: inherit; }
+::selection { color: #f0ece3; background: #1c5960; }
+:focus-visible { outline: 2px solid #d66a4c; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

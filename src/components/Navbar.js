@@ -4,15 +4,14 @@ import { NavLink, Link, useLocation } from "react-router-dom";
 const NavBar = () => {
   const [open, setOpen] = useState(false);
   const location = useLocation();
-  const closeMenu = () => setOpen(false);
 
   useEffect(() => {
-    closeMenu();
+    setOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
-      if (event.key === "Escape") closeMenu();
+      if (event.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);

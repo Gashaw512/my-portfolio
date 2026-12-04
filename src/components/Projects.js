@@ -1,86 +1,75 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import usePublicContent from "../hooks/usePublicContent";
 
-const projects = [
-  {
-    number: "01",
-    category: "PRIVACY / SECURE REPORTING",
-    title: "GlobaLeaks Rizeon",
-    description: "Work centered on GlobaLeaks, an open-source whistleblowing platform. The project connects with my interest in privacy-conscious systems and clear, secure reporting workflows.",
-    href: "https://github.com/Gashaw512/globaleaks-rizeon",
-    action: "Explore repository",
-    detail: "PLATFORM / PRIVACY"
-  },
-  {
-    number: "02",
-    category: "WEB / BUSINESS SOFTWARE",
-    title: "LiyuGebeta",
-    description: "A public-facing web experience for a multi-industry ERP concept, exploring how business operations across sectors can connect through a shared digital platform.",
-    href: "https://github.com/Gashaw512/LiyuGebeta",
-    action: "Explore repository",
-    detail: "WEB / PRODUCT CONCEPT"
-  },
-  {
-    number: "03",
-    category: "WEB / MARKETPLACE",
-    title: "Key2Key",
-    description: "A web-based property and vehicle marketplace concept, focused on making listings and discovery more organized and accessible.",
-    href: null,
-    action: "Private project",
-    detail: "WEB / MARKETPLACE"
-  },
-  {
-    number: "04",
-    category: "WEB / POINT OF SALE",
-    title: "Liyu POS",
-    description: "Point-of-sale and business operations software shaped around Ethiopian retail and hospitality needs, including inventory, shift reconciliation, reporting, and offline-friendly workflows.",
-    href: "https://github.com/Gashaw512/liyu-pos",
-    action: "Explore repository",
-    detail: "NEXT.JS / TYPESCRIPT / SUPABASE"
-  },
-  {
-    number: "05",
-    category: "ENTERPRISE / FRAUD OPERATIONS",
-    title: "EFM-FIR",
-    description: "An incident management application focused on structured records, investigation workflows, reporting, and access control. It remains under development and is not presented as an approved production system.",
-    href: "https://github.com/Gashaw512/EFM-FIR",
-    action: "Explore repository",
-    detail: "FASTAPI / REACT / POSTGRESQL"
-  },
-  {
-    number: "06",
-    category: "PYTHON / ANDROID SECURITY",
-    title: "burp-frame",
-    description: "A command-line toolkit that brings recurring Android application assessment workflows together for authorized security testing.",
-    href: "https://github.com/Gashaw512/burp-frame",
-    action: "Explore repository",
-    detail: "PYTHON / ANDROID TOOLING"
-  }
-];
+function ContentStatus({ loading, error, hasFallback }) {
+  if (loading) return <p className="content-status" role="status">Refreshing published work…</p>;
+  if (error && hasFallback) return <p className="content-status" role="status">Showing the saved portfolio content; live content could not be refreshed.</p>;
+  if (error) return <p className="content-status" role="alert">Published content is temporarily unavailable. Please try again later.</p>;
+  return null;
+}
 
-const Projects = () => (
-  <div className="page-shell content-wrap">
-    <header className="page-intro">
-      <span className="section-index">SELECTED WORK / PROJECT INDEX</span>
-      <h1>Ideas made<br /><em>tangible.</em></h1>
-      <p>A selection of software and security projects. Each reflects a question, a practical need, or a system I wanted to understand more deeply.</p>
-      <div className="project-index-note"><span>06 PROJECTS</span><span>SOFTWARE / SECURITY / SYSTEMS</span></div>
-    </header>
-    <div className="project-grid">
-      {projects.map((project) => (
-        <article className="project-tile" key={project.number}>
-          <div className="tile-top"><span>PROJECT {project.number}</span><span className="tile-mark" aria-hidden="true">↗</span></div>
-          <span className="project-type">{project.category}</span>
-          <h2>{project.title}</h2>
-          <p>{project.description}</p>
-          <div className="project-tile-foot">
-            <span className="project-detail">{project.detail}</span>
-            {project.href ? (
-              <a href={project.href} target="_blank" rel="noreferrer" className="text-link">{project.action} <span aria-hidden="true">↗</span></a>
-            ) : <span className="private-label">{project.action}</span>}
-          </div>
-        </article>
-      ))}
+const Projects = () => {
+  const { items, loading, error } = usePublicContent("projects");
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All work");
+
+  const categories = useMemo(() => [
+    "All work",
+    ...Array.from(new Set(items.map((item) => item.payload.category).filter(Boolean))).sort()
+  ], [items]);
+
+  const filtered = useMemo(() => {
+    const search = query.trim().toLowerCase();
+    return items.filter((item) => {
+      const matchesCategory = category === "All work" || item.payload.category === category;
+      const searchable = `${item.title} ${item.payload.shortDescription || ""} ${item.payload.category || ""} ${(item.payload.technologies || []).join(" ")}`.toLowerCase();
+      return matchesCategory && (!search || searchable.includes(search));
+    });
+  }, [items, query, category]);
+
+  return (
+    <div className="page-shell content-wrap">
+      <header className="page-intro">
+        <span className="section-index">SELECTED WORK / PROJECT INDEX</span>
+        <h1>Ideas made<br /><em>tangible.</em></h1>
+        <p>A selection of software and security projects. Each reflects a question, a practical need, or a system I wanted to understand more deeply.</p>
+        <div className="project-index-note"><span>{items.length} PROJECTS</span><span>SOFTWARE / SECURITY / SYSTEMS</span></div>
+      </header>
+      <ContentStatus loading={loading} error={error} hasFallback={items.length > 0} />
+      <div className="project-filters" role="search">
+        <label>
+          <span className="visually-hidden">Search projects</span>
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search projects" />
+        </label>
+        <label>
+          <span className="visually-hidden">Filter by category</span>
+          <select value={category} onChange={(event) => setCategory(event.target.value)}>
+            {categories.map((option) => <option key={option}>{option}</option>)}
+          </select>
+        </label>
+      </div>
+      {filtered.length > 0 ? (
+        <div className="project-grid">
+          {filtered.map((project, index) => (
+            <article className="project-tile" key={project.id || project.slug}>
+              {project.payload.imageUrl && <img className="project-tile-image" src={project.payload.imageUrl} alt="" loading="lazy" decoding="async" />}
+              <div className="tile-top"><span>PROJECT {String(index + 1).padStart(2, "0")}</span><span className="tile-mark" aria-hidden="true">↗</span></div>
+              <span className="project-type">{project.payload.category}</span>
+              <h2><Link to={`/project/${encodeURIComponent(project.slug)}`}>{project.title}</Link></h2>
+              <p>{project.payload.shortDescription}</p>
+              <div className="project-tile-foot">
+                <span className="project-detail">{(project.payload.technologies || []).slice(0, 3).join(" / ") || project.payload.category}</span>
+                <Link to={`/project/${encodeURIComponent(project.slug)}`} className="text-link">View details <span aria-hidden="true">↗</span></Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p className="content-empty">{items.length ? "No projects match your search. Try another term or category." : "No published projects are available yet."}</p>
+      )}
     </div>
-  </div>
-);
+  );
+};
+
 export default Projects;

@@ -1,34 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import usePublicContent from "../../hooks/usePublicContent";
 
-const projects = [
-  {
-    number: "01",
-    type: "PRIVACY / SECURE REPORTING",
-    name: "GlobaLeaks Rizeon",
-    description: "Exploring privacy-conscious reporting workflows through the GlobaLeaks open-source platform.",
-    href: "https://github.com/Gashaw512/globaleaks-rizeon",
-    note: "OPEN SOURCE"
-  },
-  {
-    number: "02",
-    type: "BUSINESS SOFTWARE / WEB",
-    name: "LiyuGebeta",
-    description: "A web experience shaped around a connected, multi-industry ERP concept.",
-    href: "https://github.com/Gashaw512/LiyuGebeta",
-    note: "PRODUCT CONCEPT"
-  },
-  {
-    number: "03",
-    type: "ANDROID / APPLICATION SECURITY",
-    name: "burp-frame",
-    description: "A Python command-line toolkit for bringing Android assessment workflows together.",
-    href: "https://github.com/Gashaw512/burp-frame",
-    note: "PYTHON TOOLING"
-  }
-];
+const HomeAbout = () => {
+  const { items, error } = usePublicContent("projects");
+  const projects = items.filter((project) => project.featured).slice(0, 3);
 
-const HomeAbout = () => (
+  return (
   <>
     <section className="intro-section content-wrap" id="perspective">
       <div className="section-heading">
@@ -54,15 +32,17 @@ const HomeAbout = () => (
         </div>
         <Link to="/project" className="text-link">View all projects <span aria-hidden="true">↗</span></Link>
       </div>
+      {error && <p className="content-status" role="status">Showing saved featured work; live content could not be refreshed.</p>}
       <div className="featured-projects">
         {projects.map((project) => (
-          <a className="featured-card" href={project.href} target="_blank" rel="noreferrer" key={project.number}>
-            <div className="featured-card-top"><span>{project.number} / 03</span><span className="card-arrow" aria-hidden="true">↗</span></div>
-            <span className="project-type">{project.type}</span>
-            <h3>{project.name}</h3>
-            <p>{project.description}</p>
-            <div className="featured-card-foot"><span>{project.note}</span><span>VIEW PROJECT ↗</span></div>
-          </a>
+          <Link className="featured-card" to={`/project/${encodeURIComponent(project.slug)}`} key={project.id || project.slug}>
+            {project.payload.imageUrl && <img className="featured-card-image" src={project.payload.imageUrl} alt="" loading="lazy" decoding="async" />}
+            <div className="featured-card-top"><span>{String(project.sortOrder || 1).padStart(2, "0")} / FEATURED</span><span className="card-arrow" aria-hidden="true">↗</span></div>
+            <span className="project-type">{project.payload.category}</span>
+            <h3>{project.title}</h3>
+            <p>{project.payload.shortDescription}</p>
+            <div className="featured-card-foot"><span>{(project.payload.technologies || []).slice(0, 2).join(" / ") || project.payload.category}</span><span>VIEW PROJECT ↗</span></div>
+          </Link>
         ))}
       </div>
     </section>
@@ -79,6 +59,18 @@ const HomeAbout = () => (
         </div>
       </div>
     </section>
+    <section className="portfolio-shortcuts content-wrap" aria-label="Explore portfolio sections">
+      <span className="section-index">MORE / PROFESSIONAL PROFILE</span>
+      <div>
+        <Link to="/experience">Experience <span aria-hidden="true">↗</span></Link>
+        <Link to="/skills">Technical skills <span aria-hidden="true">↗</span></Link>
+        <Link to="/education">Education <span aria-hidden="true">↗</span></Link>
+        <Link to="/certifications">Certifications <span aria-hidden="true">↗</span></Link>
+        <Link to="/publications">Publications <span aria-hidden="true">↗</span></Link>
+        <Link to="/achievements">Achievements <span aria-hidden="true">↗</span></Link>
+      </div>
+    </section>
   </>
-);
+  );
+};
 export default HomeAbout;

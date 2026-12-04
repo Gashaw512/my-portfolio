@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import profile from "../../Assets/profile.jpg";
+import profile from "../../Assets/profile.webp";
 
 const SystemDrawing = () => (
   <svg className="system-drawing" viewBox="0 0 520 430" role="img" aria-labelledby="drawing-title drawing-desc">
@@ -42,15 +42,20 @@ const HomeHead = () => (
     </div>
     <div className="hero-grid">
       <div className="hero-copy">
-        <p className="eyebrow"><span className="eyebrow-line" /> SOFTWARE / SECURITY / SYSTEMS</p>
+        <p className="eyebrow"><span className="eyebrow-line" /> CYBERSECURITY / INFORMATION SECURITY</p>
         <h1>Gashaw<br /><em>Kidanu</em><span className="hero-period">.</span></h1>
-        <p className="hero-role">Software engineer with a security-minded approach to building digital systems.</p>
+        <p className="hero-role">Cybersecurity and Information Security Professional working across security operations, fraud technology, analytics, systems, and software.</p>
         <p className="hero-lede">
-          I work across application development and cybersecurity, exploring how useful products are designed, how systems behave, and what makes them dependable.
+          I connect security operations and practical engineering to understand how digital systems behave, respond to risk, and serve the people who depend on them.
         </p>
         <div className="hero-actions">
           <Link to="/project" className="button-primary">Explore selected work <span aria-hidden="true">↗</span></Link>
+          <Link to="/resume" className="button-text">Download CV <span aria-hidden="true">↓</span></Link>
           <Link to="/contact" className="button-text">Get in touch <span aria-hidden="true">↗</span></Link>
+        </div>
+        <div className="hero-social-links">
+          <a href="https://github.com/Gashaw512" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          <a href="https://www.linkedin.com/in/gashaw-kidanu-b52238233/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
         </div>
       </div>
 
@@ -59,7 +64,7 @@ const HomeHead = () => (
         <div className="art-frame">
           <SystemDrawing />
           <div className="portrait-stamp">
-            <img src={profile} alt="Portrait of Gashaw Kidanu" />
+            <img src={profile} alt="Portrait of Gashaw Kidanu" width="650" height="921" />
             <span>GK / 01</span>
           </div>
           <span className="art-coordinate">09°01' N<br />38°45' E</span>

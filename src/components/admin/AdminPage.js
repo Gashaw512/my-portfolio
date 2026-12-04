@@ -1,0 +1,607 @@
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import collectionConfig from "../../data/collections";
+import { useAuth } from "../../contexts/AuthContext";
+import { apiRequest } from "../../lib/api";
+import { supabase } from "../../lib/supabase";
+
+const collectionFields = collectionConfig.collectionFields;
+const collectionLabels = collectionConfig.collectionLabels;
+const kinds = Object.keys(collectionFields);
+const emptyEntry = (kind) => ({
+  id: "",
+  kind,
+  slug: "",
+  title: "",
+  payload: Object.fromEntries(collectionFields[kind].map((field) => [
+    field.name,
+    field.type === "list" || field.type === "urls" || field.type === "images"
+      ? []
+      : field.type === "checkbox" ? false : ""
+  ])),
+  status: "draft",
+  featured: false,
+  sortOrder: 0
+});
+
+function LoginPanel() {
+  const { signIn, configured } = useAuth();
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      await signIn(email.trim());
+      setMessage("If this address belongs to an administrator account, a sign-in link has been sent.");
+    } catch (signInError) {
+      setError(signInError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="admin-login-card" aria-labelledby="admin-login-title">
+      <span className="section-index">PRIVATE / ADMINISTRATOR ACCESS</span>
+      <h1 id="admin-login-title">Portfolio<br /><em>workspace.</em></h1>
+      <p>Sign in with the administrator email address to manage published portfolio content.</p>
+      {!configured && (
+        <p className="admin-alert" role="alert">
+          Supabase is not configured for this deployment. Add the public Supabase URL and anon key to the Vercel project to enable sign-in.
+        </p>
+      )}
+      <form onSubmit={submit} className="admin-form">
+        <label htmlFor="admin-email">Administrator email</label>
+        <input
+          id="admin-email"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          disabled={!configured || busy}
+        />
+        <button className="button-primary" type="submit" disabled={!configured || busy}>
+          {busy ? "Sending…" : "Email a secure sign-in link"}
+        </button>
+      </form>
+      {message && <p className="admin-success" role="status">{message}</p>}
+      {error && <p className="admin-alert" role="alert">{error}</p>}
+    </section>
+  );
+}
+
+function FieldInput({ field, value, onChange, onUpload, disabled }) {
+  const isList = field.type === "list" || field.type === "urls" || field.type === "images";
+  const textValue = isList ? (Array.isArray(value) ? value.join("\n") : "") : value || "";
+  const uploadType = field.type === "asset"
+    ? "application/pdf,image/jpeg,image/png,image/webp,image/avif"
+    : "image/jpeg,image/png,image/webp,image/avif";
+
+  if (field.type === "checkbox") {
+    return (
+      <label className="admin-check">
+        <input type="checkbox" checked={Boolean(value)} onChange={(event) => onChange(event.target.checked)} disabled={disabled} />
+        <span>{field.label}</span>
+      </label>
+    );
+  }
+
+  if (field.type === "image" || field.type === "asset") {
+    return (
+      <>
+        <input type="url" maxLength={2048} value={textValue} onChange={(event) => onChange(event.target.value)} disabled={disabled} />
+        <label className="admin-upload">
+          Upload {field.type === "asset" ? "certificate (PDF or image; max 10 MB)" : "image (max 5 MB)"}
+          <input type="file" accept={uploadType} disabled={disabled} onChange={(event) => {
+            const file = event.target.files && event.target.files[0];
+            if (file) onUpload(file);
+            event.target.value = "";
+          }} />
+        </label>
+      </>
+    );
+  }
+
+  if (field.type === "textarea" || isList) {
+    return (
+      <>
+        <textarea
+          rows={field.type === "textarea" ? 5 : 4}
+          value={textValue}
+          onChange={(event) => onChange(isList ? event.target.value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean) : event.target.value)}
+          disabled={disabled}
+          required={Boolean(field.required)}
+          placeholder={isList ? "One item per line" : ""}
+        />
+        {field.type === "images" && (
+          <label className="admin-upload">
+            Upload image (JPEG, PNG, WebP or AVIF; max 5 MB)
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              disabled={disabled}
+              onChange={(event) => {
+                const file = event.target.files && event.target.files[0];
+                if (file) onUpload(file);
+                event.target.value = "";
+              }}
+            />
+          </label>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <input
+      type={field.type === "date" ? "date" : field.type === "url" ? "url" : "text"}
+      value={textValue}
+      onChange={(event) => onChange(event.target.value)}
+      disabled={disabled}
+      required={Boolean(field.required)}
+      maxLength={field.type === "url" || field.type === "image" ? 2048 : 500}
+    />
+  );
+}
+
+function EntryEditor({ entry, kind, busy, onCancel, onSave, onDelete, onUpload }) {
+  const [draft, setDraft] = useState(entry || emptyEntry(kind));
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setDraft(entry || emptyEntry(kind));
+    setError("");
+  }, [entry, kind]);
+
+  function updateField(key, value) {
+    setDraft((current) => ({ ...current, [key]: value }));
+  }
+
+  function updatePayload(name, value) {
+    setDraft((current) => ({ ...current, payload: { ...current.payload, [name]: value } }));
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    setError("");
+    try {
+      await onSave(draft);
+    } catch (saveError) {
+      setError(saveError.message);
+    }
+  }
+
+  return (
+    <form className="admin-entry-form" onSubmit={submit}>
+      <div className="admin-form-heading">
+        <div>
+          <span className="section-index">{entry ? "EDIT ENTRY" : "NEW ENTRY"}</span>
+          <h2>{entry ? entry.title : `Add ${collectionLabels[kind].toLowerCase().replace(/s$/, "")}`}</h2>
+        </div>
+        <button className="admin-quiet-button" type="button" onClick={onCancel}>Close editor</button>
+      </div>
+      <div className="admin-form-grid">
+        <label className="admin-field">
+          <span>Title <b aria-hidden="true">*</b></span>
+          <input required maxLength={180} value={draft.title} onChange={(event) => updateField("title", event.target.value)} disabled={busy} />
+        </label>
+        <label className="admin-field">
+          <span>URL slug</span>
+          <input maxLength={120} value={draft.slug} onChange={(event) => updateField("slug", event.target.value)} disabled={busy} placeholder="Generated from title if empty" />
+        </label>
+        <label className="admin-field">
+          <span>Publication</span>
+          <select value={draft.status} onChange={(event) => updateField("status", event.target.value)} disabled={busy}>
+            <option value="draft">Draft — private</option>
+            <option value="published">Published — public</option>
+          </select>
+        </label>
+        <label className="admin-field">
+          <span>Display order</span>
+          <input type="number" min="-100000" max="100000" value={draft.sortOrder} onChange={(event) => updateField("sortOrder", Number(event.target.value))} disabled={busy} />
+        </label>
+        <label className="admin-check">
+          <input type="checkbox" checked={Boolean(draft.featured)} onChange={(event) => updateField("featured", event.target.checked)} disabled={busy} />
+          <span>Feature this entry</span>
+        </label>
+      </div>
+      <div className="admin-form-grid admin-payload-grid">
+        {collectionFields[kind].map((field) => (
+          <label className={`admin-field ${field.type === "textarea" || ["list", "urls", "images"].includes(field.type) ? "admin-field-wide" : ""}`} key={field.name}>
+            <span>{field.label}{field.required && <b aria-hidden="true"> *</b>}</span>
+            <FieldInput
+              field={field}
+              value={draft.payload[field.name]}
+              disabled={busy}
+              onChange={(value) => updatePayload(field.name, value)}
+              onUpload={(file) => onUpload(file, field, (url) => {
+                const current = draft.payload[field.name];
+                updatePayload(field.name, field.type === "images" ? [...(Array.isArray(current) ? current : []), url] : url);
+              }).catch((uploadError) => setError(uploadError.message))}
+            />
+          </label>
+        ))}
+      </div>
+      {error && <p className="admin-alert" role="alert">{error}</p>}
+      <div className="admin-form-actions">
+        <button className="button-primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Save entry"}</button>
+        {entry && <button className="admin-delete-button" type="button" onClick={() => onDelete(entry)} disabled={busy}>Delete entry</button>}
+        <button className="admin-quiet-button" type="button" onClick={onCancel} disabled={busy}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+async function hasValidFileSignature(file) {
+  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  if (file.type === "application/pdf") return String.fromCharCode(...bytes.slice(0, 5)) === "%PDF-";
+  if (file.type === "image/jpeg") return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (file.type === "image/png") return [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((byte, index) => bytes[index] === byte);
+  if (file.type === "image/webp") {
+    return String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+  }
+  if (file.type === "image/avif") {
+    const header = String.fromCharCode(...bytes);
+    return header.includes("ftypavif") || header.includes("ftypavis");
+  }
+  return false;
+}
+
+function Dashboard({ items, lastUpdated, onSelect }) {
+  const values = [
+    ["Projects", items.filter((item) => item.kind === "projects").length, "projects"],
+    ["Featured projects", items.filter((item) => item.kind === "projects" && item.featured).length, "projects"],
+    ["Experience entries", items.filter((item) => item.kind === "experience").length, "experience"],
+    ["Certifications", items.filter((item) => item.kind === "certifications").length, "certifications"],
+    ["Skill categories", items.filter((item) => item.kind === "skills").length, "skills"],
+    ["Publications", items.filter((item) => item.kind === "publications").length, "publications"]
+  ];
+
+  return (
+    <section className="admin-dashboard" aria-labelledby="dashboard-title">
+      <header className="admin-section-heading">
+        <div><span className="section-index">CONTENT / OVERVIEW</span><h1 id="dashboard-title">Your portfolio,<br /><em>at a glance.</em></h1></div>
+        <p>Changes to published content become available to the public site as soon as they are saved.</p>
+      </header>
+      <div className="admin-stat-grid">
+        {values.map(([label, count, kind]) => (
+          <button type="button" className="admin-stat" key={label} onClick={() => onSelect(kind)}>
+            <strong>{count}</strong><span>{label}</span><small>Manage ↗</small>
+          </button>
+        ))}
+      </div>
+      <div className="admin-dashboard-bottom">
+        <div className="admin-last-updated"><span className="section-index">LAST CONTENT UPDATE</span><strong>{lastUpdated ? new Date(lastUpdated).toLocaleString() : "No content entries yet"}</strong></div>
+        <div className="admin-quick-links">
+          {kinds.map((kind) => <button key={kind} type="button" onClick={() => onSelect(kind)}>{collectionLabels[kind]} <span aria-hidden="true">↗</span></button>)}
+          <button type="button" onClick={() => onSelect("cv")}>CV and resume <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CvManager({ accessToken }) {
+  const [versions, setVersions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  const refresh = useCallback(async () => {
+    const result = await apiRequest("/api/admin/cv", { authenticated: true });
+    setVersions(result.versions || []);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest("/api/admin/cv", { authenticated: true })
+      .then((result) => { if (active) setVersions(result.versions || []); })
+      .catch((requestError) => { if (active) setError(requestError.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [accessToken]);
+
+  async function uploadCv(file) {
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      if (file.type !== "application/pdf" || file.size < 1 || file.size > 10 * 1024 * 1024) {
+        throw new Error("Choose a PDF file no larger than 10 MB.");
+      }
+      const signature = await file.slice(0, 5).text();
+      if (signature !== "%PDF-") throw new Error("The selected file is not a valid PDF.");
+      if (!supabase) throw new Error("Supabase storage is not configured.");
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !sessionData.session) throw new Error("Sign in again before uploading a CV.");
+      const path = `${sessionData.session.user.id}/${window.crypto.randomUUID()}.pdf`;
+      const { error: uploadError } = await supabase.storage
+        .from("portfolio-cv")
+        .upload(path, file, { contentType: "application/pdf", cacheControl: "0", upsert: false });
+      if (uploadError) throw new Error(uploadError.message);
+      await apiRequest("/api/admin/cv", {
+        method: "POST",
+        authenticated: true,
+        body: JSON.stringify({ storagePath: path })
+      });
+      await refresh();
+      setMessage("The new CV is published. Previous versions remain private.");
+    } catch (uploadError) {
+      setError(uploadError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteVersion(version) {
+    if (version.is_active || !window.confirm("Permanently delete this archived CV version?")) return;
+    setBusy(true);
+    setError("");
+    try {
+      await apiRequest("/api/admin/cv", {
+        method: "DELETE",
+        authenticated: true,
+        body: JSON.stringify({ id: version.id })
+      });
+      await refresh();
+    } catch (deleteError) {
+      setError(deleteError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="admin-cv-manager">
+      <header className="admin-form-heading">
+        <div><span className="section-index">DOCUMENTS / PRIVATE STORAGE</span><h1>CV and resume</h1></div>
+      </header>
+      <p>Only the current version is made available through the public CV link. Previous versions stay in private storage.</p>
+      <label className="admin-upload admin-cv-upload">
+        {busy ? "Uploading and publishing…" : "Upload and publish a new CV (PDF, max 10 MB)"}
+        <input type="file" accept="application/pdf,.pdf" disabled={busy} onChange={(event) => {
+          const file = event.target.files && event.target.files[0];
+          if (file) uploadCv(file);
+          event.target.value = "";
+        }} />
+      </label>
+      {error && <p className="admin-alert" role="alert">{error}</p>}
+      {message && <p className="admin-success" role="status">{message}</p>}
+      {loading ? <p role="status">Loading CV versions…</p> : (
+        <div className="admin-cv-list">
+          {versions.length === 0 && <p>No CV has been uploaded to private storage yet.</p>}
+          {versions.map((version) => (
+            <article className="admin-cv-row" key={version.id}>
+              <div>
+                <strong>{version.is_active ? "Current published CV" : "Archived version"}</strong>
+                <span>{new Date(version.created_at).toLocaleString()} · {(version.file_size / 1024).toFixed(0)} KB</span>
+              </div>
+              {version.is_active
+                ? <a href="/api/cv" target="_blank" rel="noreferrer">Preview ↗</a>
+                : <button type="button" className="admin-delete-button" disabled={busy} onClick={() => deleteVersion(version)}>Delete private version</button>}
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default function AdminPage() {
+  const { session, ready, signOut } = useAuth();
+  const [verified, setVerified] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [verificationError, setVerificationError] = useState("");
+  const [section, setSection] = useState("dashboard");
+  const [items, setItems] = useState([]);
+  const [kind, setKind] = useState("projects");
+  const [editor, setEditor] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  const filteredItems = useMemo(() => items.filter((item) => item.kind === kind), [items, kind]);
+  const lastUpdated = useMemo(() => items.reduce((latest, item) => {
+    if (!item.updated_at) return latest;
+    return !latest || new Date(item.updated_at) > new Date(latest) ? item.updated_at : latest;
+  }, ""), [items]);
+
+  const refreshItems = useCallback(async () => {
+    const result = await apiRequest("/api/admin/content", { authenticated: true });
+    setItems(result.items || []);
+  }, []);
+
+  useEffect(() => {
+    if (!session) {
+      setVerified(false);
+      setVerificationError("");
+      return;
+    }
+    let active = true;
+    setChecking(true);
+    apiRequest("/api/admin/session", { authenticated: true })
+      .then(async () => {
+        if (!active) return;
+        await refreshItems();
+        if (active) setVerified(true);
+      })
+      .catch((requestError) => {
+        if (active) setVerificationError(requestError.message);
+      })
+      .finally(() => { if (active) setChecking(false); });
+    return () => { active = false; };
+  }, [session, refreshItems]);
+
+  async function saveEntry(draft) {
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const { id, kind: entryKind, slug, title, payload, status, featured, sortOrder } = draft;
+      const result = await apiRequest("/api/admin/content", {
+        method: id ? "PATCH" : "POST",
+        authenticated: true,
+        body: JSON.stringify({ id, kind: entryKind, slug, title, payload, status, featured, sortOrder })
+      });
+      await refreshItems();
+      setEditor(null);
+      setMessage(`${result.item.title} saved${result.item.status === "published" ? " and published" : " as a draft"}.`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteEntry(entry) {
+    if (!window.confirm(`Permanently delete “${entry.title}”?`)) return;
+    setBusy(true);
+    setError("");
+    try {
+      await apiRequest("/api/admin/content", {
+        method: "DELETE",
+        authenticated: true,
+        body: JSON.stringify({ id: entry.id })
+      });
+      await refreshItems();
+      setEditor(null);
+      setMessage(`${entry.title} deleted.`);
+    } catch (deleteError) {
+      setError(deleteError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function uploadMedia(file, field, setUrl) {
+    const isCertificate = field.type === "asset";
+    const allowedImages = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+    const allowedTypes = isCertificate ? [...allowedImages, "application/pdf"] : allowedImages;
+    const maxSize = isCertificate ? 10 * 1024 * 1024 : 5 * 1024 * 1024;
+    if (!allowedTypes.includes(file.type) || file.size > maxSize) {
+      throw new Error(isCertificate
+        ? "Choose a PDF or supported image no larger than 10 MB."
+        : "Choose a JPEG, PNG, WebP or AVIF image no larger than 5 MB.");
+    }
+    if (!await hasValidFileSignature(file)) throw new Error("The file contents do not match the selected file type.");
+    if (!supabase) throw new Error("Supabase media storage is not configured.");
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || !sessionData.session) throw new Error("Sign in again before uploading media.");
+    const extension = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif", "application/pdf": "pdf" }[file.type];
+    const path = `${sessionData.session.user.id}/${window.crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await supabase.storage.from("portfolio-upload-staging").upload(path, file, {
+      contentType: file.type,
+      cacheControl: "0",
+      upsert: false
+    });
+    if (uploadError) throw new Error(uploadError.message);
+    const result = await apiRequest("/api/admin/media", {
+      method: "POST",
+      authenticated: true,
+      body: JSON.stringify({ storagePath: path, mediaType: isCertificate ? "certificate" : "image" })
+    });
+    setUrl(result.url);
+    return result.url;
+  }
+
+  async function handleSignOut() {
+    try {
+      await signOut();
+      setVerified(false);
+      setItems([]);
+    } catch (signOutError) {
+      setError(signOutError.message);
+    }
+  }
+
+  if (!ready) return <main className="admin-shell"><p role="status">Checking administrator session…</p></main>;
+  if (!session) return <main className="admin-shell"><LoginPanel /></main>;
+  if (checking) return <main className="admin-shell"><p role="status">Verifying administrator access…</p></main>;
+  if (!verified) {
+    return (
+      <main className="admin-shell">
+        <section className="admin-login-card">
+          <span className="section-index">ACCESS / RESTRICTED</span>
+          <h1>Administrator<br /><em>verification required.</em></h1>
+          <p>{verificationError || "This account does not have permission to manage portfolio content."}</p>
+          <button type="button" className="admin-quiet-button" onClick={handleSignOut}>Sign out</button>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className="admin-shell">
+      <header className="admin-topbar">
+        <a className="admin-brand" href="/">GK<span>.</span> / CONTENT STUDIO</a>
+        <div><span>{session.user.email}</span><button type="button" onClick={handleSignOut}>Sign out</button></div>
+      </header>
+      <div className="admin-workspace">
+        <nav className="admin-sidebar" aria-label="Administration sections">
+          <button className={section === "dashboard" ? "is-active" : ""} onClick={() => { setSection("dashboard"); setEditor(null); }}>Overview</button>
+          {kinds.map((itemKind) => (
+            <button key={itemKind} className={section === itemKind ? "is-active" : ""} onClick={() => {
+              setSection(itemKind);
+              setKind(itemKind);
+              setEditor(null);
+              setError("");
+              setMessage("");
+            }}>{collectionLabels[itemKind]}</button>
+          ))}
+          <button className={section === "cv" ? "is-active" : ""} onClick={() => { setSection("cv"); setEditor(null); setError(""); setMessage(""); }}>CV and resume</button>
+        </nav>
+        <div className="admin-main">
+          {error && <p className="admin-alert" role="alert">{error}</p>}
+          {message && <p className="admin-success" role="status">{message}</p>}
+          {section === "dashboard" && <Dashboard items={items} lastUpdated={lastUpdated} onSelect={(next) => {
+            setSection(next);
+            if (next !== "cv") setKind(next);
+            setEditor(null);
+          }} />}
+          {section === "cv" && <CvManager accessToken={session.access_token} />}
+          {kinds.includes(section) && (
+            <section className="admin-collection">
+              <header className="admin-collection-heading">
+                <div><span className="section-index">MANAGE / {kind.toUpperCase()}</span><h1>{collectionLabels[kind]}</h1><p>{filteredItems.length} total · {filteredItems.filter((item) => item.status === "published").length} published</p></div>
+                <button className="button-primary" type="button" onClick={() => setEditor(emptyEntry(kind))}>Add entry <span aria-hidden="true">＋</span></button>
+              </header>
+              {editor && (
+                <EntryEditor
+                  entry={editor.id ? editor : null}
+                  kind={kind}
+                  busy={busy}
+                  onCancel={() => setEditor(null)}
+                  onSave={saveEntry}
+                  onDelete={deleteEntry}
+                  onUpload={uploadMedia}
+                />
+              )}
+              {filteredItems.length === 0 && !editor ? <p className="admin-empty">No entries here yet. Add the first one when you are ready.</p> : (
+                <div className="admin-entry-list">
+                  {filteredItems.map((item) => (
+                    <article className="admin-entry-row" key={item.id}>
+                      <div className="admin-entry-order">{String(item.sort_order + 1).padStart(2, "0")}</div>
+                      <div className="admin-entry-title"><strong>{item.title}</strong><span>{item.slug}</span></div>
+                      <span className={`admin-status admin-status-${item.status}`}>{item.status}</span>
+                      {item.featured && <span className="admin-featured-label">Featured</span>}
+                      <button type="button" className="admin-quiet-button" onClick={() => setEditor({
+                        ...item,
+                        sortOrder: item.sort_order,
+                        payload: { ...item.payload }
+                      })}>Edit</button>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}

@@ -38,4 +38,6 @@ typings/
 .yarn-integrity
 # env
 .env
+.env.*
+!.env.example
 /build

@@ -1,0 +1,66 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { parseEntry } = require("./validation");
+
+test("valid content is normalized and unknown payload keys are discarded", () => {
+  const result = parseEntry({
+    kind: "projects",
+    title: "Liyu POS",
+    status: "published",
+    featured: true,
+    sortOrder: 3,
+    payload: {
+      category: "Business software",
+      shortDescription: "A point of sale project.",
+      githubUrl: "https://github.com/Gashaw512/liyu-pos",
+      internalNote: "must not be persisted"
+    }
+  });
+
+  assert.equal(result.success, true);
+  assert.equal(result.data.slug, "liyu-pos");
+  assert.equal(result.data.payload.githubUrl, "https://github.com/Gashaw512/liyu-pos");
+  assert.equal(Object.hasOwn(result.data.payload, "internalNote"), false);
+  assert.deepEqual(result.data.payload.screenshots, []);
+});
+
+test("unsafe URLs and missing required fields are rejected", () => {
+  const unsafeUrl = parseEntry({
+    kind: "projects",
+    title: "Unsafe project",
+    status: "draft",
+    payload: {
+      category: "Security",
+      shortDescription: "Project text.",
+      githubUrl: "javascript:alert(1)"
+    }
+  });
+  const missingRequired = parseEntry({
+    kind: "experience",
+    title: "Role",
+    status: "draft",
+    payload: { position: "Engineer" }
+  });
+
+  assert.equal(unsafeUrl.success, false);
+  assert.equal(missingRequired.success, false);
+});
+
+test("invalid slugs and oversized lists are rejected", () => {
+  const invalidSlug = parseEntry({
+    kind: "skills",
+    slug: "../private",
+    title: "Security",
+    status: "published",
+    payload: { category: "Security", skills: ["Risk analysis"] }
+  });
+  const oversizedList = parseEntry({
+    kind: "skills",
+    title: "Security",
+    status: "published",
+    payload: { category: "Security", skills: Array.from({ length: 51 }, (_, index) => `Skill ${index}`) }
+  });
+
+  assert.equal(invalidSlug.success, false);
+  assert.equal(oversizedList.success, false);
+});

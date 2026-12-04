@@ -1,29 +1,29 @@
 import React from "react";
+import usePublicContent from "../../hooks/usePublicContent";
 
-const groups = [
-  { title: "Software development", note: "Building applications and services", items: ["Python", "JavaScript", "TypeScript", "FastAPI", "React", "Next.js"] },
-  { title: "Data and platforms", note: "Working with information and APIs", items: ["PostgreSQL", "Oracle", "Supabase", "REST APIs", "Database design"] },
-  { title: "Security assessment", note: "Understanding application behavior", items: ["Burp Suite", "OWASP ZAP", "Frida", "MobSF", "Nmap", "Nessus", "Wireshark"] },
-  { title: "Systems and operations", note: "Working across environments", items: ["Linux", "Git", "Docker", "Automation", "System administration"] }
-];
+const AboutCard = () => {
+  const { items: groups, error } = usePublicContent("skills");
 
-const AboutCard = () => (
-  <section className="skills-section content-wrap">
-    <div className="section-heading">
-      <span className="section-index">TOOLS / PRACTICE</span>
-      <h2>Tools are useful.<br /><em>Understanding matters.</em></h2>
-      <p className="skills-intro">A selection of technologies I use or explore across development, security, and systems work. The right tool depends on the problem.</p>
-    </div>
-    <div className="skills-grid">
-      {groups.map((group, index) => (
-        <div className="skill-group" key={group.title}>
-          <span className="skill-number">0{index + 1}</span>
-          <h3>{group.title}</h3>
-          <p>{group.note}</p>
-          <div className="skill-tags">{group.items.map((item) => <span key={item}>{item}</span>)}</div>
-        </div>
-      ))}
-    </div>
-  </section>
-);
+  return (
+    <section className="skills-section content-wrap">
+      <div className="section-heading">
+        <span className="section-index">TOOLS / PRACTICE</span>
+        <h2>Tools are useful.<br /><em>Understanding matters.</em></h2>
+        <p className="skills-intro">A selection of technologies I use or explore across development, security, and systems work. The right tool depends on the problem.</p>
+      </div>
+      <div className="skills-grid">
+        {groups.map((group, index) => (
+          <div className="skill-group" key={group.id || group.slug}>
+            <span className="skill-number">{String(index + 1).padStart(2, "0")}</span>
+            <h3>{group.payload.category || group.title}</h3>
+            <p>{group.payload.description}</p>
+            <div className="skill-tags">{(group.payload.skills || []).map((item) => <span key={item}>{item}</span>)}</div>
+          </div>
+        ))}
+        {!groups.length && <p className="content-empty">Technical skills will appear here when published.</p>}
+        {error && <p className="content-status" role="status">Showing saved skill categories; live content could not be refreshed.</p>}
+      </div>
+    </section>
+  );
+};
 export default AboutCard;

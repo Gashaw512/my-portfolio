@@ -1,70 +1,19 @@
 import React from "react";
-import { Container, Row, Col } from "react-bootstrap";
-import {
-  AiFillGithub,
-  AiOutlineTwitter,
-  AiFillInstagram,
-} from "react-icons/ai";
-import { FaLinkedinIn } from "react-icons/fa";
+import { Link } from "react-router-dom";
 
-const Footer=()=>{
-    let date = new Date();
-    let year = date.getFullYear();
-    return(
-        <Container fluid className="footer">
-        <Row>
-          <Col md="4" className="footer-copywright">
-            <h3>Designed and Developed by Gashaw K.</h3>
-          </Col>
-          <Col md="4" className="footer-copywright">
-            <h3>Copyright © {year} GK</h3>
-          </Col>
-          <Col md="4" className="footer-body">
-            <ul className="footer-icons">
-              <li className="social-icons">
-                <a
-                  href="https://github.com/Gashaw512/"
-                  style={{ color: "white" }}
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                >
-                  <AiFillGithub />
-                </a>
-              </li>
-              <li className="social-icons">
-                <a
-                  href="https://twitter.com/gash512"
-                  style={{ color: "white" }}
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                >
-                  <AiOutlineTwitter />
-                </a>
-              </li>
-              <li className="social-icons">
-                <a
-                  href="https://www.linkedin.com/in/gashaw-kidane/"
-                  style={{ color: "white" }}
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                >
-                  <FaLinkedinIn />
-                </a>
-              </li>
-              <li className="social-icons">
-                <a
-                  href="https://www.instagram.com/gashaw_kidane"
-                  style={{ color: "white" }}
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                >
-                  <AiFillInstagram />
-                </a>
-              </li>
-            </ul>
-          </Col>
-        </Row>
-      </Container>
-    )
-}
-export default Footer
+const Footer = () => (
+  <footer className="site-footer">
+    <div className="footer-inner">
+      <Link to="/" className="footer-brand">GK<span>.</span></Link>
+      <p>Thoughtful work. Useful technology.</p>
+      <div className="footer-links">
+        <a href="https://github.com/Gashaw512" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/gashaw-kidanu-b52238233/" target="_blank" rel="noreferrer">LinkedIn</a>
+        <a href="mailto:kidanugashaw@gmail.com">Email</a>
+      </div>
+      <small>© {new Date().getFullYear()} Gashaw Kidanu</small>
+    </div>
+  </footer>
+);
+
+export default Footer;

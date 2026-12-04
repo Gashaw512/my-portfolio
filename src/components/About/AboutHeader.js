@@ -1,37 +1,21 @@
+import React from "react";
 
-import { Col, Image, Row } from "react-bootstrap";
-import profile from "../../Assets/robot.png";
+const AboutHeader = () => (
+  <div className="about-page-intro">
+    <span className="section-index">A LITTLE CONTEXT / ABOUT ME</span>
+    <h1>Curious about<br /><em>how things work.</em></h1>
+    <div className="about-copy">
+      <p className="about-lead">
+        I’m Gashaw Kidanu. My interests bring together software engineering, cybersecurity, data, and the systems that support everyday work.
+      </p>
+      <p>
+        I enjoy moving between the big picture and the details: understanding a real operational need, thinking through the architecture, building a working solution, and examining how it behaves. Security, reliability, and usability are part of that process, not separate concerns.
+      </p>
+      <p>
+        I’m especially drawn to projects where technology can make complicated work clearer, information easier to use, and services more dependable.
+      </p>
+    </div>
+  </div>
+);
 
-const AboutHeader = () => {
-  return (
-    <Row className="home-header">
-      <Col md={5} style={{ paddingBottom: 20 }}>
-        <Image
-          src={profile}
-          roundedCircle
-          width={200}
-          height={300}
-          alt="Profile picture"
-        />
-        {/* </Tilt> */}
-      </Col>
-      <Col md={7} >
-        <h1 style={{ paddingBottom: 15 }} className="about-heading">
-          Who Am I{" "}
-          <span className="wave" role="img" aria-labelledby="wave">
-            ?
-          </span>
-        </h1>
-
-        <p className="about-description">
-          Hello! I'M
-          <strong className="main-name"> Gashaw Kidanu,</strong> a
-          result-oriented and self-motivated Software Engineer with an emphasis
-          in full stack development and Cyber security. Expert in React JS, Vue JS,
-          Node JS, Laravel, and SQL.
-        </p>
-      </Col>
-    </Row>
-  );
-};
 export default AboutHeader;

@@ -55,13 +55,13 @@ const Projects = () => {
             <article className={`project-tile project-tile-${(index % 4) + 1}`} key={project.id || project.slug} data-reveal>
               {project.payload.imageUrl
                 ? <img className="project-tile-image" src={project.payload.imageUrl} alt="" loading="lazy" decoding="async" />
-                : <div className={`project-artwork project-artwork-${(index % 4) + 1}`} aria-hidden="true"><span>FIELD NOTE / {String(index + 1).padStart(2, "0")}</span><b>{String(index + 1).padStart(2, "0")}</b><i /></div>}
+                : <div className={`project-artwork project-artwork-${(index % 4) + 1}`} aria-hidden="true"><span>FIELD NOTE / {String(index + 1).padStart(2, "0")}</span><b>{project.title.slice(0, 1).toUpperCase()}</b><i /></div>}
               <div className="tile-top"><span>PROJECT {String(index + 1).padStart(2, "0")} <b>/</b> SELECTED WORK</span><span className="tile-mark" aria-hidden="true">↗</span></div>
               <span className="project-type">{project.payload.category}</span>
               <h2><Link to={`/project/${encodeURIComponent(project.slug)}`}>{project.title}</Link></h2>
               <p>{project.payload.shortDescription}</p>
               <div className="project-tile-foot">
-                <span className="project-detail">{(project.payload.technologies || []).slice(0, 3).join(" / ") || project.payload.category}</span>
+                {(project.payload.technologies || []).length > 0 && <span className="project-detail">{project.payload.technologies.slice(0, 3).join(" / ")}</span>}
                 <Link to={`/project/${encodeURIComponent(project.slug)}`} className="text-link">View details <span aria-hidden="true">↗</span></Link>
               </div>
             </article>

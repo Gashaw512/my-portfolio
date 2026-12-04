@@ -64,8 +64,6 @@ const HomeHead = () => (
             <img src={profile} alt="Portrait of Gashaw Kidanu" width="400" height="400" fetchpriority="high" />
             <span>GK <b>/</b> 01</span>
           </div>
-          <span className="art-coordinate">HUMAN<br />PERSPECTIVE</span>
-          <span className="art-annotation">THINK CLEARLY<br />BUILD CAREFULLY</span>
         </div>
         <div className="art-caption art-caption-bottom"><span>INFORMATION IS NEVER ABSTRACT</span><span>01 — 04</span></div>
       </div>

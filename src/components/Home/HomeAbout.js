@@ -39,9 +39,9 @@ const HomeAbout = () => {
             {project.payload.imageUrl && <img className="featured-card-image" src={project.payload.imageUrl} alt="" loading="lazy" decoding="async" />}
             {!project.payload.imageUrl && (
               <div className={`featured-card-art featured-card-art-${index + 1}`} aria-hidden="true">
-                <span>STUDY / {String(project.sortOrder || index + 1).padStart(2, "0")}</span>
+                <span>FIELD JOURNAL / {String(project.sortOrder || index + 1).padStart(2, "0")}</span>
                 <i />
-                <b>{String(project.sortOrder || index + 1).padStart(2, "0")}</b>
+                <b>{project.title.slice(0, 1).toUpperCase()}</b>
               </div>
             )}
             <div className="featured-card-content">
@@ -49,7 +49,10 @@ const HomeAbout = () => {
               <span className="project-type">{project.payload.category}</span>
               <h3>{project.title}</h3>
               <p>{project.payload.shortDescription}</p>
-              <div className="featured-card-foot"><span>{(project.payload.technologies || []).slice(0, 2).join(" / ") || project.payload.category}</span><span>VIEW PROJECT ↗</span></div>
+              <div className="featured-card-foot">
+                {(project.payload.technologies || []).length > 0 && <span>{project.payload.technologies.slice(0, 2).join(" / ")}</span>}
+                <span>VIEW PROJECT ↗</span>
+              </div>
             </div>
           </Link>
         ))}

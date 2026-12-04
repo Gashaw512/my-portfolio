@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { assertAdmin, getBearerToken, requireAdmin } = require("./supabase");
+const { assertAdmin, createPublicClient, getBearerToken, requireAdmin } = require("./supabase");
 const { sendFailure } = require("./http");
 
 const userId = "00000000-0000-4000-8000-000000000001";
@@ -45,6 +45,26 @@ async function withSupabaseEnvironment(run) {
     });
   }
 }
+
+test("public database reads use the anon key without requiring service-role access", async () => {
+  await withSupabaseEnvironment(async () => {
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    let clientOptions;
+    const client = createPublicClient({
+      createClient: (...args) => {
+        clientOptions = args;
+        return { public: true };
+      }
+    });
+
+    assert.deepEqual(client, { public: true });
+    assert.equal(clientOptions[0], "https://example.supabase.co");
+    assert.equal(clientOptions[1], "test-anon-key");
+    assert.deepEqual(clientOptions[2], {
+      auth: { autoRefreshToken: false, persistSession: false }
+    });
+  });
+});
 
 test("admin APIs reject requests without a bearer token", () => {
   assert.throws(

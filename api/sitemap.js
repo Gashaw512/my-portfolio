@@ -1,8 +1,8 @@
-const { createServiceClient } = require("../server/supabase");
+const { createPublicClient } = require("../server/supabase");
 
 const siteUrl = (process.env.SITE_URL || "https://gashawkidane.vercel.app").replace(/\/$/, "");
 
-module.exports = async function handler(req, res) {
+module.exports = async function handler(req, res, dependencies = {}) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return res.status(405).end();
@@ -10,7 +10,7 @@ module.exports = async function handler(req, res) {
 
   const staticPaths = ["/", "/about", "/project", "/experience", "/skills", "/education", "/certifications", "/publications", "/achievements", "/resume", "/contact"];
   try {
-    const client = createServiceClient();
+    const client = (dependencies.createPublicClient || createPublicClient)();
     const { data, error } = await client
       .from("portfolio_entries")
       .select("slug")

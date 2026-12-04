@@ -4,6 +4,22 @@ function getSupabaseUrl() {
   return process.env.SUPABASE_URL || process.env.REACT_APP_SUPABASE_URL;
 }
 
+function createPublicClient(dependencies = {}) {
+  const url = getSupabaseUrl();
+  const key = process.env.SUPABASE_ANON_KEY || process.env.REACT_APP_SUPABASE_ANON_KEY;
+  if (!url || !key) {
+    const error = new Error("Supabase public content configuration is incomplete.");
+    error.status = 503;
+    error.code = "SUPABASE_PUBLIC_CONFIGURATION_MISSING";
+    error.publicMessage = "Public portfolio content is temporarily unavailable.";
+    throw error;
+  }
+  const clientFactory = dependencies.createClient || createClient;
+  return clientFactory(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false }
+  });
+}
+
 function createServiceClient() {
   const url = getSupabaseUrl();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -106,4 +122,4 @@ async function requireAdmin(req, dependencies = {}) {
   return { client: service, user: userData.user };
 }
 
-module.exports = { assertAdmin, createServiceClient, getBearerToken, requireAdmin };
+module.exports = { assertAdmin, createPublicClient, createServiceClient, getBearerToken, requireAdmin };

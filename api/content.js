@@ -1,8 +1,8 @@
 const { collectionKinds } = require("../server/validation");
 const { sendFailure, sendJson, methodNotAllowed } = require("../server/http");
-const { createServiceClient } = require("../server/supabase");
+const { createPublicClient } = require("../server/supabase");
 
-module.exports = async function handler(req, res) {
+module.exports = async function handler(req, res, dependencies = {}) {
   if (req.method !== "GET") return methodNotAllowed(res, ["GET"]);
 
   try {
@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
       return sendJson(res, 400, { error: "Unknown portfolio content type." });
     }
 
-    const client = createServiceClient();
+    const client = (dependencies.createPublicClient || createPublicClient)();
     let query = client
       .from("portfolio_entries")
       .select("id,kind,slug,title,payload,status,featured,sort_order,created_at,updated_at,published_at")

@@ -41,12 +41,12 @@ function EntryLinks({ links }) {
   return <div className="portfolio-entry-links">{safeLinks.map((url) => <a href={url} target="_blank" rel="noopener noreferrer" key={url}>Supporting link <span aria-hidden="true">↗</span></a>)}</div>;
 }
 
-function EntryContent({ kind, entry }) {
+function EntryContent({ kind, entry, index }) {
   const payload = entry.payload || {};
   if (kind === "skills") {
     return (
       <article className="portfolio-card skill-group" data-reveal>
-        <span className="skill-number">{payload.category}</span>
+        <span className="skill-number">{String(index + 1).padStart(2, "0")}</span>
         <h2>{entry.title}</h2>
         {payload.description && <p>{payload.description}</p>}
         <div className="skill-tags">{(payload.skills || []).map((skill) => <span key={skill}>{skill}</span>)}</div>
@@ -54,13 +54,13 @@ function EntryContent({ kind, entry }) {
     );
   }
   if (kind === "experience") {
-    const dates = `${payload.startDate}${payload.present ? " — Present" : payload.endDate ? ` — ${payload.endDate}` : ""}`;
+    const dates = [payload.startDate, payload.present ? "Present" : payload.endDate].filter(Boolean).join(" — ");
     return (
       <article className="experience-entry" data-reveal>
         <div className="experience-entry-meta">
           <span className="experience-index">{payload.employmentType || "PROFESSIONAL EXPERIENCE"}</span>
           {payload.location && <span className="experience-location">{payload.location}</span>}
-          <p className="experience-dates">{dates}</p>
+          {dates && <p className="experience-dates">{dates}</p>}
         </div>
         <div className="experience-entry-main">
           <header className="experience-entry-heading">
@@ -141,7 +141,7 @@ export default function PortfolioSection({ kind }) {
       {error && <p className="content-status" role={items.length ? "status" : "alert"}>{items.length ? "Showing saved content; live content could not be refreshed." : "Published content is temporarily unavailable. Please try again later."}</p>}
       {items.length > 0 ? (
         <div className={listClass}>
-          {items.map((entry) => <EntryContent key={entry.id || entry.slug} kind={kind} entry={entry} />)}
+          {items.map((entry, index) => <EntryContent key={entry.id || entry.slug} kind={kind} entry={entry} index={index} />)}
         </div>
       ) : !loading && !error ? <p className="content-empty">No published entries are available yet.</p> : null}
       <div className="portfolio-section-back"><Link to="/">Return to the portfolio home <span aria-hidden="true">↗</span></Link></div>

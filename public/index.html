@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="portfolio-is-loading">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -33,7 +33,31 @@
     </script>
   </head>
   <body>
-    <noscript>This portfolio requires JavaScript to display its content.</noscript>
+    <noscript>
+      <style>#portfolio-preloader { display: none !important; }</style>
+      This portfolio requires JavaScript to display its content.
+    </noscript>
+    <div id="portfolio-preloader" class="portfolio-preloader" aria-hidden="true">
+      <div class="preloader-frame">
+        <div class="preloader-meta">
+          <span>GK / PERSONAL PORTFOLIO</span>
+          <span>CYBERSECURITY + INFORMATION SECURITY</span>
+        </div>
+        <div class="preloader-monogram">GK<span>.</span></div>
+        <div class="preloader-status">LOADING DIGITAL EXPERIENCE</div>
+        <div class="preloader-track"><span></span></div>
+      </div>
+    </div>
     <div id="root"></div>
+    <script>
+      window.setTimeout(function () {
+        var root = document.documentElement;
+        if (!root.classList.contains("portfolio-is-loading")) return;
+        root.classList.remove("portfolio-is-loading");
+        root.classList.add("portfolio-is-ready");
+        var loader = document.getElementById("portfolio-preloader");
+        if (loader) loader.remove();
+      }, 8000);
+    </script>
   </body>
 </html>

@@ -6,6 +6,7 @@ import NavBar from "./components/Navbar";
 import Home from "./components/Home/Home";
 import Footer from "./components/footer";
 import ScrollToTop from "./components/ScrollToTop";
+import PortfolioPreloader from "./components/PortfolioPreloader";
 import { BrowserRouter as Router, Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 const Project = lazy(() => import("./components/Projects"));
@@ -154,13 +155,16 @@ function PublicSite() {
 
 function App() {
   return (
-    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <AuthLinkRedirect />
-      <Routes>
-        <Route path="/admin/*" element={<Suspense fallback={<main className="admin-shell"><p role="status">Loading workspace…</p></main>}><AdminApp /></Suspense>} />
-        <Route path="*" element={<PublicSite />} />
-      </Routes>
-    </Router>
+    <>
+      <PortfolioPreloader />
+      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <AuthLinkRedirect />
+        <Routes>
+          <Route path="/admin/*" element={<Suspense fallback={<main className="admin-shell"><p role="status">Loading workspace…</p></main>}><AdminApp /></Suspense>} />
+          <Route path="*" element={<PublicSite />} />
+        </Routes>
+      </Router>
+    </>
   );
 }
 export default App;

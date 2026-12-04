@@ -1,6 +1,7 @@
 import React from "react";
 import "./App.css";
 import "./style.css";
+import "bootstrap/dist/css/bootstrap.min.css";
 import NavBar from "./components/Navbar";
 import Home from "./components/Home/Home";
 import Project from "./components/Projects";
@@ -10,15 +11,15 @@ import Footer from "./components/footer";
 import ScrollToTop from "./components/ScrollToTop";
 import Contact from "./components/contact/Contact";
 import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
-import "bootstrap/dist/css/bootstrap.min.css";
 
 function App() {
   return (
     <Router>
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <div className="site-app">
         <NavBar />
         <ScrollToTop />
-        <main className="site-main">
+        <main id="main-content" className="site-main" tabIndex="-1">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/project" element={<Project />} />
@@ -33,5 +34,4 @@ function App() {
     </Router>
   );
 }
-
 export default App;

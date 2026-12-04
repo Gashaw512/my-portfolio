@@ -1,121 +1,17 @@
-import Tilt from "react-parallax-tilt";
-import { Button, Form } from "react-bootstrap";
-import { CDBIcon } from "cdbreact";
-import axios from "axios";
-import { useState } from "react";
+import React from "react";
 
-const ContactForm = () => {
-  const [sent, setSent] = useState(false);
-//  const [resp, setResp]=useState('');
+const ContactForm = () => (
+  <div className="contact-options">
+    <a href="https://www.linkedin.com/in/gashaw-kidanu-b52238233/" target="_blank" rel="noreferrer">
+      <span>01</span><strong>LinkedIn</strong><b aria-hidden="true">↗</b>
+    </a>
+    <a href="https://github.com/Gashaw512" target="_blank" rel="noreferrer">
+      <span>02</span><strong>GitHub</strong><b aria-hidden="true">↗</b>
+    </a>
+    <a href="https://gashawkidane.vercel.app/" target="_blank" rel="noreferrer">
+      <span>03</span><strong>Portfolio</strong><b aria-hidden="true">↗</b>
+    </a>
+  </div>
+);
 
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-setSent(true)
-    const { name, email, subject, message } = e.target.elements;
-    let details = {
-      name: name.value,
-      email: email.value,
-      subject: subject.value,
-      message: message.value,
-    };
-    console.log(details);
-
-    let response = await fetch("http://localhost:5000/contact", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json;charset=utf-8",
-      },
-      body: JSON.stringify(details),
-    });
-    let result = await response.json();
-    console.log(result)
-    if(result.status=='OK'){
-    let resp = `<h1>Thank you!</h1>
-                       <h1>Your message has been sent.</h1>`;
-   
-    }
-    else{
-      console.log('error')
-    }
-  
-  };
-
-  return (
-    <Tilt
-      className="inner_frm_container"
-      style={
-        {
-          // width: "30rem",
-          // background:
-          //   "url(https://mcdn.wallpapersafari.com/medium/0/47/wRcvI2.jpg)",
-          // backgroundSize: "cover",
-        }
-      }
-    >
-      <div className="form_container ">
-        <div className="mx-4 ">
-          {!sent ? (
-            <div>
-              <div className="text-center mt-4 mb-4  form_title">
-                <p className="h4"> Write to Me </p>
-              </div>
-              <Form className="form" onSubmit={handleSubmit}>
-                <Form.Group className="mb-3">
-                  <Form.Control
-                    type="text"
-                    placeholder="Your name"
-                    id="name"
-                    required
-                  />
-                </Form.Group>
-                <Form.Group className="mb-3">
-                  <Form.Control
-                    type="email"
-                    placeholder="Your email"
-                    id="email"
-                    required
-                  />
-                </Form.Group>
-                <Form.Group className="mb-3">
-                  <Form.Control
-                    type="text"
-                    placeholder="Subject"
-                    id="subject"
-                    required
-                  />
-                </Form.Group>
-                <Form.Group className="mb-3">
-                  <Form.Control
-                    as="textarea"
-                    rows={3}
-                    placeholder="Your message (Remember. Short & sweet please !)"
-                    id="message"
-                    required
-                  />
-                </Form.Group>
-                <Button
-                  type="submit"
-                  style={{ width: "80%", alignItems: "center" }}
-                  className="btn-block mt-5 mx-auto btn-primary btn ctct_btn"
-                >
-                  Send{"  "}
-                  <span style={{ paddingLeft: 5, position: "right" }}>
-                    {"   "}
-                    <CDBIcon far icon="paper-plane" />
-                  </span>
-                </Button>
-              </Form>
-            </div>
-          ) : (
-            <div className="contact-submition">
-              <h1>Thank you!</h1>
-              <h1>Your message has been sent</h1>
-            </div>
-          )}
-        </div>
-      </div>
-    </Tilt>
-  );
-};
 export default ContactForm;

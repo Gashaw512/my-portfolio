@@ -1,10 +1,8 @@
 import React from "react";
 import { useEffect, useState } from "react";
-import pdf from "../Assets/Gashaw_Kidanu_CV.pdf";
 
 const Resume = () => {
-  const [cvUrl, setCvUrl] = useState(pdf);
-  const [status, setStatus] = useState("");
+  const [cvState, setCvState] = useState("loading");
 
   useEffect(() => {
     let active = true;
@@ -17,11 +15,10 @@ const Resume = () => {
       })
       .then((result) => {
         if (!active) return;
-        if (result) setCvUrl("/api/cv");
-        else setStatus("The uploaded CV is not available yet. Showing the current published CV file.");
+        setCvState(result ? "available" : "missing");
       })
       .catch(() => {
-        if (active) setStatus("Could not check for a newer CV. Showing the current published CV file.");
+        if (active) setCvState("unavailable");
       });
     return () => { active = false; };
   }, []);
@@ -32,15 +29,21 @@ const Resume = () => {
         <span className="section-index">BACKGROUND / CV</span>
         <h1>A little more<br /><em>on paper.</em></h1>
         <p>A concise overview of my professional experience, technical interests, and education.</p>
-        {status && <p className="content-status" role="status">{status}</p>}
-        <a className="button-primary resume-download" href={cvUrl === pdf ? pdf : "/api/cv?download=1"} target="_blank" rel="noreferrer" download={cvUrl === pdf ? true : undefined}>
-          Download CV <span aria-hidden="true">↓</span>
-        </a>
+        {cvState === "loading" && <p className="content-status" role="status">Checking for the latest CV…</p>}
+        {cvState === "missing" && <p className="content-status" role="status">No CV has been published yet. Please check back soon.</p>}
+        {cvState === "unavailable" && <p className="content-status" role="status">The CV is temporarily unavailable. Please try again later.</p>}
+        {cvState === "available" && (
+          <a className="button-primary resume-download" href="/api/cv?download=1" target="_blank" rel="noreferrer">
+            Download CV <span aria-hidden="true">↓</span>
+          </a>
+        )}
       </header>
-      <div className="resume-preview">
-        <div className="resume-preview-label"><span>CURRICULUM VITAE</span><span>PDF DOCUMENT</span></div>
-        <iframe title="Gashaw Kidanu curriculum vitae" src={cvUrl} loading="lazy" />
-      </div>
+      {cvState === "available" && (
+        <div className="resume-preview">
+          <div className="resume-preview-label"><span>CURRICULUM VITAE</span><span>PDF DOCUMENT</span></div>
+          <iframe title="Gashaw Kidanu curriculum vitae" src="/api/cv" loading="lazy" />
+        </div>
+      )}
     </section>
   );
 };

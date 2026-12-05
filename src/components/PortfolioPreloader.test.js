@@ -4,10 +4,15 @@ import PortfolioPreloader from "./PortfolioPreloader";
 
 const originalMatchMedia = window.matchMedia;
 
-function mountPreloader({ includeImage = true, complete = false, reducedMotion = false } = {}) {
+function mountPreloader({
+  includeImage = true,
+  complete = false,
+  reducedMotion = false,
+  startedAt = -100000
+} = {}) {
   const image = includeImage ? '<img alt="" />' : "";
   document.body.innerHTML = `
-    <div id="portfolio-preloader" class="portfolio-preloader"></div>
+    <div id="portfolio-preloader" class="portfolio-preloader" data-started-at="${startedAt}"></div>
     ${includeImage ? `<section class="hero-section"><div class="portrait-stamp">${image}</div></section>` : ""}
   `;
   document.documentElement.className = "portfolio-is-loading";
@@ -57,64 +62,34 @@ test("removes the overlay after its reveal transition", () => {
   jest.useFakeTimers();
   mountPreloader();
 
-  act(() => jest.advanceTimersByTime(240));
+  act(() => jest.advanceTimersByTime(360));
   expect(document.getElementById("portfolio-preloader")).toBeNull();
 });
 
-test("finishes an active entrance before starting the exit", async () => {
-  let finishEntrance;
-  const entrance = {
-    animationName: "preloader-appear",
-    playState: "running",
-    currentTime: 200,
-    effect: { getTiming: () => ({ delay: 180 }) },
-    finished: new Promise((resolve) => { finishEntrance = resolve; })
-  };
-  document.body.innerHTML = '<div id="portfolio-preloader" class="portfolio-preloader"></div>';
-  document.documentElement.className = "portfolio-is-loading";
+test("keeps the loader visible briefly on a fast startup before exiting", () => {
+  jest.useFakeTimers();
+  const startedAt = window.performance.now();
+  mountPreloader({ startedAt });
   const loader = document.getElementById("portfolio-preloader");
-  loader.style.visibility = "hidden";
-  loader.getAnimations = jest.fn(() => [entrance]);
 
-  render(<PortfolioPreloader />);
+  expect(loader).not.toHaveClass("is-exiting");
+  act(() => jest.advanceTimersByTime(999));
   expect(loader).not.toHaveClass("is-exiting");
 
-  await act(async () => {
-    finishEntrance();
-    await entrance.finished;
-  });
+  act(() => jest.advanceTimersByTime(1));
   expect(loader).toHaveClass("is-exiting");
+  act(() => jest.advanceTimersByTime(360));
+  expect(document.getElementById("portfolio-preloader")).toBeNull();
 });
 
-test("skips the delayed entrance when the app is ready before it begins", () => {
-  const entrance = {
-    animationName: "preloader-appear",
-    playState: "running",
-    currentTime: 90,
-    effect: { getTiming: () => ({ delay: 180 }) }
-  };
-  document.body.innerHTML = '<div id="portfolio-preloader" class="portfolio-preloader"></div>';
+test("exits immediately when startup already exceeded the minimum display time", () => {
+  jest.useFakeTimers();
+  document.body.innerHTML = '<div id="portfolio-preloader" class="portfolio-preloader" data-started-at="-1000"></div>';
   document.documentElement.className = "portfolio-is-loading";
   const loader = document.getElementById("portfolio-preloader");
-  loader.style.visibility = "hidden";
-  loader.getAnimations = jest.fn(() => [entrance]);
 
   render(<PortfolioPreloader />);
-
-  expect(document.documentElement).toHaveClass("portfolio-is-ready");
-  expect(loader).not.toBeInTheDocument();
-});
-
-test("skips a loader that has not entered before a fast app mount", () => {
-  document.body.innerHTML = '<div id="portfolio-preloader" class="portfolio-preloader"></div>';
-  document.documentElement.className = "portfolio-is-loading";
-  const loader = document.getElementById("portfolio-preloader");
-  loader.style.visibility = "hidden";
-
-  render(<PortfolioPreloader />);
-
-  expect(document.documentElement).toHaveClass("portfolio-is-ready");
-  expect(loader).not.toBeInTheDocument();
+  expect(loader).toHaveClass("is-exiting");
 });
 
 test("skips animation when reduced motion is preferred", () => {
@@ -131,6 +106,7 @@ test("recovers from the startup error state when the app mounts late", () => {
       <div id="portfolio-load-error" role="alert">The portfolio could not start.</div>
     </div>
   `;
+  document.getElementById("portfolio-preloader").dataset.startedAt = "-100000";
   document.documentElement.className = "portfolio-is-loading";
 
   render(<PortfolioPreloader />);

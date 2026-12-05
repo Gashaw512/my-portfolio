@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
-const EXIT_DURATION_MS = 240;
+const MINIMUM_DISPLAY_MS = 1000;
+const EXIT_DURATION_MS = 360;
 
 export default function PortfolioPreloader() {
   useEffect(() => {
@@ -35,27 +36,16 @@ export default function PortfolioPreloader() {
       loader.classList.add("is-exiting");
       removeTimer = window.setTimeout(() => loader.remove(), EXIT_DURATION_MS);
     };
-    const isVisible = window.getComputedStyle(loader).visibility !== "hidden";
-    const entrance = typeof loader.getAnimations === "function"
-      ? loader.getAnimations().find((animation) => animation.animationName === "preloader-appear")
-      : null;
-    const entranceDelay = entrance && entrance.effect
-      ? entrance.effect.getTiming().delay
+    const now = window.performance && typeof window.performance.now === "function"
+      ? window.performance.now()
       : 0;
-    const entranceHasStarted = entrance
-      && entrance.playState === "running"
-      && entrance.currentTime >= entranceDelay;
-
-    if (startupFailed) {
+    const startedAt = Number(loader.dataset.startedAt);
+    const elapsed = Number.isFinite(startedAt) && now >= startedAt ? now - startedAt : 0;
+    const remaining = Math.max(0, MINIMUM_DISPLAY_MS - elapsed);
+    if (remaining === 0) {
       beginExit();
-    } else if (entrance && entrance.playState === "running" && !entranceHasStarted) {
-      loader.remove();
-    } else if (entrance && entrance.playState === "running") {
-      entrance.finished.then(beginExit, beginExit);
-    } else if (!isVisible) {
-      loader.remove();
     } else {
-      beginExit();
+      removeTimer = window.setTimeout(beginExit, remaining);
     }
 
     return () => {

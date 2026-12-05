@@ -60,6 +60,9 @@
         var loader = document.getElementById("portfolio-preloader");
         var error = document.getElementById("portfolio-load-error");
         var retry = document.getElementById("portfolio-retry");
+        if (loader && window.performance && typeof window.performance.now === "function") {
+          loader.dataset.startedAt = String(window.performance.now());
+        }
 
         function showStartupError() {
           if (!root.classList.contains("portfolio-is-loading") || !loader || !error) return;

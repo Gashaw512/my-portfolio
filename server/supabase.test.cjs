@@ -140,10 +140,12 @@ test("admin verification authenticates the bearer token and authorizes by the re
   await withSupabaseEnvironment(async () => {
     const user = { id: userId, email: "ADMIN@example.com" };
     let verifiedToken;
+    const diagnostics = [];
     const serviceClient = allowlistClient(userId);
     const result = await requireAdmin({
-      headers: { authorization: "Bearer verified-access-token" }
+      headers: { authorization: "Bearer verified-access-token", "x-vercel-id": "test-request-123" }
     }, {
+      logDiagnostic: (entry) => diagnostics.push(entry),
       createAuthClient: () => ({
         auth: {
           getUser: async (token) => {
@@ -158,6 +160,13 @@ test("admin verification authenticates the bearer token and authorizes by the re
     assert.equal(verifiedToken, "verified-access-token");
     assert.equal(result.user, user);
     assert.equal(result.client, serviceClient);
+    assert.deepEqual(diagnostics.map(({ stage }) => stage), ["auth_verified", "allowlist_lookup"]);
+    assert.equal(diagnostics[0].request_id, "test-request-123");
+    assert.equal(diagnostics[1].request_id, "test-request-123");
+    assert.equal(diagnostics[0].supabase_project_ref, "example");
+    assert.equal(diagnostics[1].allowlist_query_reached, true);
+    assert.equal(diagnostics[1].allowlist_match, true);
+    assert.equal(JSON.stringify(diagnostics).includes("verified-access-token"), false);
   });
 });
 
@@ -206,9 +215,11 @@ test("expired access tokens are rejected before allowlist lookup", async () => {
 test("Supabase bad_jwt responses are rejected as invalid sessions", async () => {
   await withSupabaseEnvironment(async () => {
     let allowlistChecked = false;
+    const diagnostics = [];
     await assert.rejects(requireAdmin({
-      headers: { authorization: "Bearer malformed-access-token" }
+      headers: { authorization: "Bearer malformed-access-token", "x-vercel-id": "bad-jwt-request" }
     }, {
+      logDiagnostic: (entry) => diagnostics.push(entry),
       createAuthClient: () => ({
         auth: {
           getUser: async () => ({
@@ -223,6 +234,80 @@ test("Supabase bad_jwt responses are rejected as invalid sessions", async () => 
       }
     }), (error) => error.status === 401 && /expired/i.test(error.publicMessage));
     assert.equal(allowlistChecked, false);
+    assert.equal(diagnostics[0].stage, "auth_verification");
+    assert.equal(diagnostics[0].request_id, "bad-jwt-request");
+    assert.equal(diagnostics[0].upstream_http_status, 403);
+    assert.equal(diagnostics[0].allowlist_query_reached, false);
+    assert.equal(JSON.stringify(diagnostics).includes("malformed-access-token"), false);
+  });
+});
+
+test("auth diagnostics redact upstream tokens and emails", async () => {
+  await withSupabaseEnvironment(async () => {
+    const diagnostics = [];
+    await assert.rejects(requireAdmin({
+      headers: { authorization: "Bearer sensitive-access-token" }
+    }, {
+      logDiagnostic: (entry) => diagnostics.push(entry),
+      createAuthClient: () => ({
+        auth: {
+          getUser: async () => ({
+            data: { user: null },
+            error: {
+              status: 503,
+              code: "upstream_error",
+              message: "Auth failure for user@example.com eyJabcdefgh.abcdefgh.abcdefgh"
+            }
+          })
+        }
+      })
+    }), (error) => error.status === 503);
+
+    const serialized = JSON.stringify(diagnostics);
+    assert.equal(diagnostics[0].upstream_http_status, 503);
+    assert.equal(diagnostics[0].error_code, "upstream_error");
+    assert.equal(serialized.includes("sensitive-access-token"), false);
+    assert.equal(serialized.includes("user@example.com"), false);
+    assert.equal(serialized.includes("eyJabcdefgh"), false);
+    assert.equal(serialized.includes("[REDACTED_EMAIL]"), true);
+    assert.equal(serialized.includes("[REDACTED_TOKEN]"), true);
+  });
+});
+
+test("allowlist diagnostics distinguish lookup failures from missing admin records", async () => {
+  await withSupabaseEnvironment(async () => {
+    const diagnostics = [];
+    await assert.rejects(requireAdmin({
+      headers: { authorization: "Bearer verified-access-token", "x-vercel-id": "allowlist-failure" }
+    }, {
+      logDiagnostic: (entry) => diagnostics.push(entry),
+      createAuthClient: () => ({
+        auth: {
+          getUser: async () => ({ data: { user: { id: userId } }, error: null })
+        }
+      }),
+      createServiceClient: () => ({
+        from: () => ({
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({
+                data: null,
+                error: { code: "42501", message: "permission denied for admin@example.com", status: 403 }
+              })
+            })
+          })
+        })
+      })
+    }), (error) => error.status === 503 && error.code === "ADMIN_ALLOWLIST_LOOKUP_FAILED");
+
+    const lookup = diagnostics[1];
+    assert.equal(lookup.stage, "allowlist_lookup");
+    assert.equal(lookup.request_id, "allowlist-failure");
+    assert.equal(lookup.allowlist_query_reached, true);
+    assert.equal(lookup.allowlist_match, null);
+    assert.equal(lookup.upstream_http_status, 403);
+    assert.equal(lookup.error_code, "42501");
+    assert.equal(lookup.message.includes("admin@example.com"), false);
   });
 });
 

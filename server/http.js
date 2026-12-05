@@ -38,7 +38,7 @@ function readJson(req, maxBytes) {
 
 function sendFailure(res, error, context, fallbackPublicMessage) {
   const status = Number.isInteger(error && error.status) ? error.status : 500;
-  if (status >= 500) {
+  if (status >= 500 && !(error && error.diagnosticLogged)) {
     const diagnostic = error && error.cause ? error.cause : error;
     console.error(context, {
       code: diagnostic && diagnostic.code ? diagnostic.code : error && error.code ? error.code : "INTERNAL_ERROR",

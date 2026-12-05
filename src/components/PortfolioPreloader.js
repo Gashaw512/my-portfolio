@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
-const MINIMUM_DISPLAY_MS = 1000;
-const EXIT_DURATION_MS = 360;
+const MINIMUM_DISPLAY_MS = 900;
+const EXIT_DURATION_MS = 300;
 
 export default function PortfolioPreloader() {
   useEffect(() => {
@@ -42,7 +42,7 @@ export default function PortfolioPreloader() {
     const startedAt = Number(loader.dataset.startedAt);
     const elapsed = Number.isFinite(startedAt) && now >= startedAt ? now - startedAt : 0;
     const remaining = Math.max(0, MINIMUM_DISPLAY_MS - elapsed);
-    if (remaining === 0) {
+    if (startupFailed || remaining === 0) {
       beginExit();
     } else {
       removeTimer = window.setTimeout(beginExit, remaining);

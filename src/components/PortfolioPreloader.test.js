@@ -23,7 +23,7 @@ function mountPreloader({
 
   const portrait = document.querySelector(".portrait-stamp img");
   if (portrait) Object.defineProperty(portrait, "complete", { configurable: true, value: complete });
-  render(<PortfolioPreloader />);
+  return render(<PortfolioPreloader />);
 }
 
 afterEach(() => {
@@ -58,38 +58,71 @@ test("works on routes that do not contain a portrait", () => {
   expect(document.getElementById("portfolio-preloader")).toHaveClass("is-exiting");
 });
 
+test("marks the app ready when static preloader markup is missing", () => {
+  document.body.innerHTML = "";
+  document.documentElement.className = "portfolio-is-loading";
+
+  render(<PortfolioPreloader />);
+
+  expect(document.documentElement).toHaveClass("portfolio-is-ready");
+});
+
 test("removes the overlay after its reveal transition", () => {
   jest.useFakeTimers();
   mountPreloader();
 
-  act(() => jest.advanceTimersByTime(360));
+  act(() => jest.advanceTimersByTime(300));
   expect(document.getElementById("portfolio-preloader")).toBeNull();
 });
 
-test("keeps the loader visible briefly on a fast startup before exiting", () => {
+test("clears the exit timer when the component unmounts", () => {
+  jest.useFakeTimers();
+  const { unmount } = mountPreloader();
+  const loader = document.getElementById("portfolio-preloader");
+  const remove = jest.spyOn(loader, "remove");
+
+  unmount();
+  act(() => jest.advanceTimersByTime(300));
+
+  expect(remove).not.toHaveBeenCalled();
+});
+
+test("keeps the loader visible for the minimum duration on a fast startup", () => {
   jest.useFakeTimers();
   const startedAt = window.performance.now();
   mountPreloader({ startedAt });
   const loader = document.getElementById("portfolio-preloader");
 
   expect(loader).not.toHaveClass("is-exiting");
-  act(() => jest.advanceTimersByTime(999));
+  act(() => jest.advanceTimersByTime(899));
   expect(loader).not.toHaveClass("is-exiting");
 
   act(() => jest.advanceTimersByTime(1));
   expect(loader).toHaveClass("is-exiting");
-  act(() => jest.advanceTimersByTime(360));
+
+  act(() => jest.advanceTimersByTime(300));
   expect(document.getElementById("portfolio-preloader")).toBeNull();
 });
 
-test("exits immediately when startup already exceeded the minimum display time", () => {
+test("waits only for the remaining minimum time after a slower startup", () => {
   jest.useFakeTimers();
-  document.body.innerHTML = '<div id="portfolio-preloader" class="portfolio-preloader" data-started-at="-1000"></div>';
-  document.documentElement.className = "portfolio-is-loading";
+  const startedAt = window.performance.now() - 600;
+  mountPreloader({ startedAt });
   const loader = document.getElementById("portfolio-preloader");
 
-  render(<PortfolioPreloader />);
+  act(() => jest.advanceTimersByTime(299));
+  expect(loader).not.toHaveClass("is-exiting");
+
+  act(() => jest.advanceTimersByTime(1));
   expect(loader).toHaveClass("is-exiting");
+});
+
+test("does not add the minimum wait when app startup already took longer", () => {
+  jest.useFakeTimers();
+  const startedAt = window.performance.now() - 1000;
+  mountPreloader({ startedAt });
+
+  expect(document.getElementById("portfolio-preloader")).toHaveClass("is-exiting");
 });
 
 test("skips animation when reduced motion is preferred", () => {
@@ -106,7 +139,6 @@ test("recovers from the startup error state when the app mounts late", () => {
       <div id="portfolio-load-error" role="alert">The portfolio could not start.</div>
     </div>
   `;
-  document.getElementById("portfolio-preloader").dataset.startedAt = "-100000";
   document.documentElement.className = "portfolio-is-loading";
 
   render(<PortfolioPreloader />);

@@ -43,6 +43,20 @@ test("a server-verified administrator reaches the dashboard", async () => {
   expect(apiRequest).toHaveBeenCalledWith("/api/admin/content", { authenticated: true });
 });
 
+test("a content-load failure does not display as an administrator verification failure", async () => {
+  const error = new Error("The administrator workspace is temporarily unavailable.");
+  error.status = 503;
+  apiRequest.mockImplementation((path) => path === "/api/admin/session"
+    ? Promise.resolve({ email: session.user.email })
+    : Promise.reject(error));
+
+  render(<AdminPage />);
+
+  expect(await screen.findByRole("heading", { name: /at a glance/i })).toBeInTheDocument();
+  expect(screen.getByRole("alert")).toHaveTextContent(error.message);
+  expect(screen.queryByText("Administrator verification required.")).not.toBeInTheDocument();
+});
+
 test("an authenticated non-admin receives an explicit denial and no dashboard", async () => {
   const error = new Error("Your account is authenticated but is not authorized as an administrator.");
   error.status = 403;

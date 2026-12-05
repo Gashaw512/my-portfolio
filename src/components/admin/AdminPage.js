@@ -596,14 +596,24 @@ export default function AdminPage() {
     }
     let active = true;
     setChecking(true);
+    setVerificationError("");
+    setError("");
+    setVerified(false);
     apiRequest("/api/admin/session", { authenticated: true })
       .then(async () => {
         if (!active) return;
-        await refreshItems();
-        if (active) setVerified(true);
+        setVerified(true);
+        try {
+          await refreshItems();
+        } catch (loadError) {
+          if (active) setError(loadError.message);
+        }
       })
       .catch((requestError) => {
-        if (active) setVerificationError(requestError.message);
+        if (active) {
+          setVerified(false);
+          setVerificationError(requestError.message);
+        }
       })
       .finally(() => { if (active) setChecking(false); });
     return () => { active = false; };

@@ -86,6 +86,38 @@ test("authentication service failures are distinguished from invalid credentials
   );
 });
 
+test("development diagnostics preserve safe Supabase error details without logging credentials", async () => {
+  const { supabase } = require("../lib/supabase");
+  const previousNodeEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = "development";
+  const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+  supabase.auth.signInWithPassword.mockResolvedValue({
+    error: Object.assign(
+      new Error("Invalid login credentials for admin@example.com eyJabcdefgh.abcdefgh.abcdefgh"),
+      { name: "AuthApiError", status: 400, code: "invalid_credentials" }
+    )
+  });
+
+  try {
+    render(<AuthProvider><AuthActions /></AuthProvider>);
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await screen.findByRole("alert");
+
+    expect(warn).toHaveBeenCalledWith("[supabase-auth]", {
+      operation: "password_sign_in",
+      name: "AuthApiError",
+      status: 400,
+      code: "invalid_credentials",
+      message: "Invalid login credentials for [REDACTED_EMAIL] [REDACTED_TOKEN]"
+    });
+    expect(JSON.stringify(warn.mock.calls).includes("password-value")).toBe(false);
+  } finally {
+    warn.mockRestore();
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+  }
+});
+
 test("sign out delegates to Supabase", async () => {
   const { supabase } = require("../lib/supabase");
   render(<AuthProvider><AuthActions /></AuthProvider>);

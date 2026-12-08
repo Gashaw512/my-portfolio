@@ -14,6 +14,9 @@ const Footer = () => (
       </div>
       <small>© {new Date().getFullYear()} Gashaw Kidanu</small>
     </div>
+    <p className="analytics-disclosure">
+      This site uses Vercel Web Analytics for aggregated traffic insights, including page views, referrals, device types, and approximate IP-derived location. It does not use third-party cookies or cross-site visitor tracking; administrator pages are excluded.
+    </p>
   </footer>
 );
 export default Footer;

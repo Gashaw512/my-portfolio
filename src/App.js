@@ -8,6 +8,7 @@ import Footer from "./components/footer";
 import ScrollToTop from "./components/ScrollToTop";
 import PortfolioPreloader from "./components/PortfolioPreloader";
 import ScrollReveal from "./components/ScrollReveal";
+import VisitorAnalytics from "./components/VisitorAnalytics";
 import { BrowserRouter as Router, Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 const Project = lazy(() => import("./components/Projects"));
@@ -160,6 +161,7 @@ function App() {
       <PortfolioPreloader />
       <ScrollReveal />
       <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <VisitorAnalytics />
         <AuthLinkRedirect />
         <Routes>
           <Route path="/admin/*" element={<Suspense fallback={<main className="admin-shell"><p role="status">Loading workspace…</p></main>}><AdminApp /></Suspense>} />

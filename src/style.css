@@ -176,6 +176,7 @@ html.portfolio-is-loading .hero-section { opacity: 0; transform: translateY(10px
 .footer-links { display: flex; gap: 18px; }
 .footer-links a, .footer-inner small { color: var(--muted); font-size: 10px; text-decoration: none; }
 .footer-links a:hover { color: var(--signal); }
+.analytics-disclosure { width: min(1240px, calc(100% - clamp(38px, 7vw, 88px))); margin: 22px auto 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
 
 .page-shell { padding-top: 108px; padding-bottom: 130px; }
 .page-intro { max-width: 840px; padding: 25px 0 60px; }

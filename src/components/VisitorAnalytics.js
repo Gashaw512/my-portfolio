@@ -16,25 +16,12 @@ const PUBLIC_PATHS = new Set([
   "/contact"
 ]);
 
-function getAnalyticsRoute(pathname) {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+export function getAnalyticsRoute(pathname) {
+  const path = pathname.length > 1 ? pathname.replace(/\\/+$/, "") : pathname;
 
   if (PUBLIC_PATHS.has(path)) return path;
-  if (/^\/project\/[^/]+$/.test(path)) return "/project/:slug";
+  if (/^\\/project\\/[^/]+$/.test(path)) return "/project/:slug";
   return null;
-}
-
-export function sanitizeAnalyticsEvent(event) {
-  const url = new URL(event.url, window.location.origin);
-  if (url.origin !== window.location.origin) return null;
-
-  const route = getAnalyticsRoute(url.pathname);
-  if (!route) return null;
-
-  url.pathname = route;
-  url.search = "";
-  url.hash = "";
-  return { ...event, url: url.toString() };
 }
 
 export default function VisitorAnalytics() {
@@ -44,15 +31,12 @@ export default function VisitorAnalytics() {
 
   useEffect(() => {
     if (route) setHasVisitedPublicPage(true);
-  }, [pathname, route]);
+  }, [route]);
 
   if (process.env.NODE_ENV === "development" || !hasVisitedPublicPage) return null;
 
-  return (
-    <Analytics
-      route={route}
-      path={route ? pathname : null}
-      beforeSend={sanitizeAnalyticsEvent}
-    />
-  );
+  // Send only the allow-listed, normalized route as both values. This prevents
+  // dynamic project slugs, query strings, and fragments from entering analytics.
+  // A null route also suppresses tracking while an admin/unknown page is open.
+  return <Analytics route={route} path={route} />;
 }

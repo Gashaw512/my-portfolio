@@ -1,13 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Analytics } from "@vercel/analytics/react";
 import { Link, MemoryRouter } from "react-router-dom";
-import VisitorAnalytics, { sanitizeAnalyticsEvent } from "./VisitorAnalytics";
+import VisitorAnalytics, { getAnalyticsRoute } from "./VisitorAnalytics";
 
 afterEach(() => {
   Analytics.mockClear();
 });
 
-test("tracks internal public navigation through one persistent analytics component", () => {
+test("tracks public SPA navigation using normalized route paths", () => {
   render(
     <MemoryRouter
       initialEntries={["/"]}
@@ -15,7 +15,7 @@ test("tracks internal public navigation through one persistent analytics compone
     >
       <VisitorAnalytics />
       <Link to="/about">About</Link>
-      <Link to="/project/portfolio-case">Project</Link>
+      <Link to="/project/private-personal-slug">Project</Link>
       <Link to="/admin">Admin</Link>
     </MemoryRouter>
   );
@@ -32,7 +32,7 @@ test("tracks internal public navigation through one persistent analytics compone
   fireEvent.click(screen.getByRole("link", { name: "Project" }));
   expect(Analytics.mock.calls[Analytics.mock.calls.length - 1][0]).toMatchObject({
     route: "/project/:slug",
-    path: "/project/portfolio-case"
+    path: "/project/:slug"
   });
 
   fireEvent.click(screen.getByRole("link", { name: "Admin" }));
@@ -55,20 +55,12 @@ test("does not initialize analytics for an administrator-only session", () => {
   expect(Analytics).not.toHaveBeenCalled();
 });
 
-test("redacts query strings and dynamic project slugs before sending page views", () => {
-  const event = {
-    type: "pageview",
-    url: `${window.location.origin}/project/person@example.com?token=private#access_token=secret`
-  };
-
-  expect(sanitizeAnalyticsEvent(event)).toEqual({
-    type: "pageview",
-    url: `${window.location.origin}/project/:slug`
-  });
-});
-
-test("rejects administrator, unknown, and non-portfolio URLs", () => {
-  expect(sanitizeAnalyticsEvent({ type: "pageview", url: `${window.location.origin}/admin` })).toBeNull();
-  expect(sanitizeAnalyticsEvent({ type: "pageview", url: `${window.location.origin}/private/visitor-id` })).toBeNull();
-  expect(sanitizeAnalyticsEvent({ type: "pageview", url: "https://other.example/about" })).toBeNull();
+test("normalizes only known public routes", () => {
+  expect(getAnalyticsRoute("/project/a-private-slug")).toBe("/project/:slug");
+  expect(getAnalyticsRoute("/project/a-private-slug/")).toBe("/project/:slug");
+  expect(getAnalyticsRoute("/about/")).toBe("/about");
+  expect(getAnalyticsRoute("/admin")).toBeNull();
+  expect(getAnalyticsRoute("/administrator")).toBeNull();
+  expect(getAnalyticsRoute("/private/visitor-id")).toBeNull();
+  expect(getAnalyticsRoute("/project/one/two")).toBeNull();
 });

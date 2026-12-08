@@ -17,10 +17,10 @@ const PUBLIC_PATHS = new Set([
 ]);
 
 export function getAnalyticsRoute(pathname) {
-  const path = pathname.length > 1 ? pathname.replace(/\\/+$/, "") : pathname;
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
 
   if (PUBLIC_PATHS.has(path)) return path;
-  if (/^\\/project\\/[^/]+$/.test(path)) return "/project/:slug";
+  if (/^\/project\/[^/]+$/.test(path)) return "/project/:slug";
   return null;
 }
 

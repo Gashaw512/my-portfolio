@@ -64,3 +64,39 @@ test("invalid slugs and oversized lists are rejected", () => {
   assert.equal(invalidSlug.success, false);
   assert.equal(oversizedList.success, false);
 });
+
+test("new project entries are valid when the ID is omitted", () => {
+  const result = parseEntry({
+    kind: "projects",
+    title: "Zeelevate — Educational Platform",
+    status: "published",
+    sortOrder: 7,
+    featured: false,
+    payload: {
+      category: "Education Technology / Full-stack Web Application",
+      shortDescription: "A deployed educational platform for practical learning."
+    }
+  });
+
+  assert.equal(result.success, true);
+  assert.equal(result.data.slug, "zeelevate-educational-platform");
+  assert.deepEqual(result.data.payload.features, []);
+  assert.deepEqual(result.data.payload.technologies, []);
+  assert.equal(result.data.payload.liveUrl, "");
+});
+
+test("an explicitly empty ID is rejected with a useful validation message", () => {
+  const result = parseEntry({
+    id: "",
+    kind: "projects",
+    title: "Zeelevate",
+    status: "draft",
+    payload: {
+      category: "Education Technology",
+      shortDescription: "A learning platform."
+    }
+  });
+
+  assert.equal(result.success, false);
+  assert.match(result.error, /entry ID is invalid/i);
+});

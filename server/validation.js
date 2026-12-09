@@ -54,7 +54,15 @@ function isSafeUrl(value) {
 function parseEntry(input) {
   const parsed = entryEnvelope.safeParse(input);
   if (!parsed.success) {
-    return { success: false, error: "Entry fields are missing or invalid." };
+    const issue = parsed.error.issues[0];
+    const field = issue?.path?.join(".");
+    if (field === "id") {
+      return { success: false, error: "The entry ID is invalid. Please reopen the entry and try again." };
+    }
+    return {
+      success: false,
+      error: field ? `${field} is missing or invalid.` : "Entry details are missing or invalid."
+    };
   }
 
   const entry = parsed.data;

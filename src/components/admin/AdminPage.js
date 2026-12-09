@@ -628,7 +628,7 @@ export default function AdminPage() {
       const result = await apiRequest("/api/admin/content", {
         method: id ? "PATCH" : "POST",
         authenticated: true,
-        body: JSON.stringify({ id, kind: entryKind, slug, title, payload, status, featured, sortOrder })
+        body: JSON.stringify({ ...(id ? { id } : {}), kind: entryKind, slug, title, payload, status, featured, sortOrder })
       });
       await refreshItems();
       setEditor(null);

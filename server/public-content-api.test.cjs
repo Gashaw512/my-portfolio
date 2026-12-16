@@ -114,9 +114,9 @@ test("sitemap uses public published-project reads", async () => {
   assert.deepEqual(calls.filter(([method]) => method === "eq"), [
     ["eq", "kind", "projects"],
     ["eq", "status", "published"],
-    ["eq", "kind", "security_case_studies"],
-    ["eq", "status", "published"],
     ["eq", "kind", "publications"],
+    ["eq", "status", "published"],
+    ["eq", "kind", "security_case_studies"],
     ["eq", "status", "published"]
   ]);
 });

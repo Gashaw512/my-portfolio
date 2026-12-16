@@ -17,6 +17,12 @@ module.exports = async function handler(req, res, dependencies = {}) {
       .eq("kind", "projects")
       .eq("status", "published");
     if (error) throw error;
+    const { data: publications, error: publicationsError } = await client
+      .from("portfolio_entries")
+      .select("slug")
+      .eq("kind", "publications")
+      .eq("status", "published");
+    if (publicationsError) throw publicationsError;
     const { data: caseStudies, error: caseStudyError } = await client
       .from("portfolio_entries")
       .select("slug")
@@ -25,7 +31,8 @@ module.exports = async function handler(req, res, dependencies = {}) {
     if (caseStudyError) throw caseStudyError;
     const projectSlugs = data.map((entry) => `/project/${encodeURIComponent(entry.slug)}`);
     const caseStudySlugs = caseStudies.map((entry) => `/security-case-studies/${encodeURIComponent(entry.slug)}`);
-    const urls = [...staticPaths, ...projectSlugs, ...caseStudySlugs]
+    const writingSlugs = publications.map((entry) => `/writing/${encodeURIComponent(entry.slug)}`);
+    const urls = [...staticPaths, ...projectSlugs, ...caseStudySlugs, ...writingSlugs]
       .map((path) => `<url><loc>${siteUrl}${path}</loc></url>`)
       .join("");
     res.setHeader("Content-Type", "application/xml; charset=utf-8");

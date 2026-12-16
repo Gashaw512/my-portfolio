@@ -394,6 +394,7 @@ function EntryEditor({ entry, kind, busy, onCancel, onSave, onDelete, onUpload }
         {collectionFields[kind].map((field) => (
           <label className={`admin-field ${field.type === "textarea" || field.type === "markdown" || ["list", "urls", "images"].includes(field.type) ? "admin-field-wide" : ""}`} key={field.name}>
             <span>{field.label}{field.required && <b aria-hidden="true"> *</b>}</span>
+            {field.type === "markdown" && <small>Supports headings, paragraphs, lists, tables, links, images, blockquotes and fenced code. Raw HTML is not rendered.</small>}
             <FieldInput
               field={field}
               value={draft.payload[field.name]}
@@ -810,6 +811,7 @@ export default function AdminPage() {
                       <div className="admin-entry-order">{String(item.sort_order + 1).padStart(2, "0")}</div>
                       <div className="admin-entry-title"><strong>{item.title}</strong><span>{item.slug}</span></div>
                       <span className={`admin-status admin-status-${item.status}`}>{item.status}</span>
+                      {item.kind === "publications" && item.status === "published" && <a className="admin-quiet-button" href={`/writing/${encodeURIComponent(item.slug)}`} target="_blank" rel="noopener noreferrer">Preview ↗</a>}
                       {item.featured && <span className="admin-featured-label">Featured</span>}
                       <button type="button" className="admin-quiet-button" onClick={() => setEditor({
                         ...item,

@@ -37,7 +37,8 @@ const NavBar = () => {
         <nav id="primary-navigation" className={`nav-links ${open ? "is-open" : ""}`} aria-label="Main navigation">
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/about">About</NavLink>
-          <NavLink to="/project">Work</NavLink>
+          <div className="nav-group"><NavLink to="/project">Work</NavLink><div className="nav-submenu"><NavLink to="/project">Projects</NavLink><NavLink to="/security-case-studies">Security case studies</NavLink></div></div>
+          <NavLink to="/writing">Writing</NavLink>
           <NavLink to="/experience">Experience</NavLink>
           <NavLink to="/resume">CV</NavLink>
           <NavLink to="/contact" className="nav-contact">Contact <span aria-hidden="true">↗</span></NavLink>

@@ -1855,6 +1855,23 @@ summary:focus-visible {
   display: grid;
   gap: 2px;
 }
+.nav-disclosure {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 24px;
+  margin-left: 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: 12px var(--mono);
+}
+.nav-disclosure:hover,
+.nav-disclosure:focus-visible {
+  color: var(--ink);
+}
 .nav-submenu a {
   display: block;
   padding: 10px 9px;
@@ -1891,12 +1908,15 @@ summary:focus-visible {
   }
   .nav-submenu {
     position: static;
-    display: grid;
+    display: none;
     min-width: 0;
     padding: 4px 0 4px 16px;
     border: 0;
     box-shadow: none;
     background: transparent;
+  }
+  .nav-group.is-open .nav-submenu {
+    display: grid;
   }
   .nav-group .nav-submenu a {
     padding: 8px 10px;

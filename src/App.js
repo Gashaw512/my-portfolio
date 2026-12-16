@@ -13,6 +13,7 @@ import { BrowserRouter as Router, Link, Route, Routes, useLocation, useNavigate 
 
 const Project = lazy(() => import("./components/Projects"));
 const ProjectDetail = lazy(() => import("./components/ProjectDetail"));
+const SecurityCaseStudies = lazy(() => import("./components/SecurityCaseStudies"));
 const About = lazy(() => import("./components/About/About"));
 const Resume = lazy(() => import("./components/Resume"));
 const Contact = lazy(() => import("./components/contact/Contact"));
@@ -23,6 +24,7 @@ const pageMetadata = {
   "/": ["Gashaw Kidanu | Cybersecurity & Information Security", "Cybersecurity and Information Security Professional working across security operations, fraud technology, analytics, systems, and software."],
   "/about": ["About | Gashaw Kidanu", "Learn about Gashaw Kidanu's approach to cybersecurity, software, information security, and dependable systems."],
   "/project": ["Projects | Gashaw Kidanu", "Selected cybersecurity, software, privacy, and systems projects by Gashaw Kidanu."],
+  "/security-case-studies": ["Security Case Studies | Gashaw Kidanu", "Selected application security and cybersecurity case studies by Gashaw Kidanu."],
   "/experience": ["Professional Experience | Gashaw Kidanu", "Professional experience across security operations, fraud technology, analytics, systems, and software."],
   "/skills": ["Technical Skills | Gashaw Kidanu", "Technical skills and tools across cybersecurity, software development, analytics, and systems."],
   "/education": ["Education | Gashaw Kidanu", "Education and professional learning."],
@@ -136,6 +138,7 @@ function PublicSite() {
               <Route path="/" element={<Home />} />
               <Route path="/project" element={<Project />} />
               <Route path="/project/:slug" element={<ProjectDetail />} />
+              <Route path="/security-case-studies" element={<SecurityCaseStudies />} />
               <Route path="/about" element={<About />} />
               <Route path="/experience" element={<PortfolioSection kind="experience" />} />
               <Route path="/skills" element={<PortfolioSection kind="skills" />} />

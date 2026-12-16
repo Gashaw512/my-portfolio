@@ -4,17 +4,17 @@ export function slugifyHeading(value) {
   return String(value || "")
     .toLowerCase()
     .replace(/<[^>]*>/g, "")
-    .replace(/[^a-z0-9\\s-]/g, "")
+    .replace(/[^a-z0-9\s-]/g, "")
     .trim()
-    .replace(/\\s+/g, "-")
+    .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
 }
 
 export function extractHeadings(markdown) {
-  return String(markdown || "").split(/\\r?\\n/).reduce((headings, line) => {
-    const match = /^(#{2,3})\\s+(.+?)\\s*#*\\s*$/.exec(line);
+  return String(markdown || "").split(/\r?\n/).reduce((headings, line) => {
+    const match = /^(#{2,3})\s+(.+?)\s*#*\s*$/.exec(line);
     if (match) {
-      const title = match[2].replace(/\\*\\*/g, "").replace(/\\*/g, "").replace(/`/g, "");
+      const title = match[2].replace(/\*\*/g, "").replace(/\*/g, "").replace(/`/g, "");
       headings.push({ level: match[1].length, title, id: slugifyHeading(title) });
     }
     return headings;
@@ -31,7 +31,7 @@ function safeHref(value) {
 }
 
 function inlineParts(source) {
-  const pattern = /(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*|\\`[^`]+\\`|!?\\[[^\\]]*\\]\\([^\\s)]+(?:\\s+["'][^"']*["'])?\\))/g;
+  const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|\`[^`]+\`|!?\[[^\]]*\]\([^\s)]+(?:\s+["'][^"']*["'])?\))/g;
   const pieces = [];
   let last = 0;
   let match;
@@ -49,7 +49,7 @@ function inlineParts(source) {
       const inner = token.slice(image ? 2 : 1, -1);
       const split = inner.indexOf("](");
       const label = inner.slice(0, split);
-      const destination = inner.slice(split + 2).replace(/\\s+["'][^"']*["']$/, "");
+      const destination = inner.slice(split + 2).replace(/\s+["'][^"']*["']$/, "");
       const href = safeHref(destination);
       if (!href) pieces.push(label);
       else if (image) pieces.push(<img key={match.index} src={href} alt={label} loading="lazy" decoding="async" />);
@@ -62,32 +62,32 @@ function inlineParts(source) {
 }
 
 function isTableDivider(line) {
-  return /^\\s*\\|?\\s*:?-{3,}:?\\s*(\\|\\s*:?-{3,}:?\\s*)+\\|?\\s*$/.test(line);
+  return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
 }
 function cells(line) {
-  return line.trim().replace(/^\\|/, "").replace(/\\|$/, "").split("|").map((cell) => cell.trim());
+  return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
 }
 
 export default function MarkdownRenderer({ content = "" }) {
-  const lines = String(content).replace(/\\r\\n?/g, "\\n").split("\\n");
+  const lines = String(content).replace(/\r\n?/g, "\n").split("\n");
   const blocks = [];
   let index = 0;
   while (index < lines.length) {
     const line = lines[index];
     if (!line.trim()) { index += 1; continue; }
 
-    const fence = /^\\s*```([\\w+-]*)\\s*$/.exec(line);
+    const fence = /^\s*```([\w+-]*)\s*$/.exec(line);
     if (fence) {
       const language = fence[1];
       index += 1;
       const code = [];
-      while (index < lines.length && !/^\\s*```\\s*$/.test(lines[index])) code.push(lines[index++]);
+      while (index < lines.length && !/^\s*```\s*$/.test(lines[index])) code.push(lines[index++]);
       if (index < lines.length) index += 1;
-      blocks.push(<pre key={blocks.length}><code className={language ? `language-${language}` : undefined}>{code.join("\\n")}</code></pre>);
+      blocks.push(<pre key={blocks.length}><code className={language ? `language-${language}` : undefined}>{code.join("\n")}</code></pre>);
       continue;
     }
 
-    const heading = /^(#{1,3})\\s+(.+?)\\s*#*\\s*$/.exec(line);
+    const heading = /^(#{1,3})\s+(.+?)\s*#*\s*$/.exec(line);
     if (heading) {
       const level = heading[1].length;
       const Tag = `h${level}`;
@@ -98,7 +98,7 @@ export default function MarkdownRenderer({ content = "" }) {
       continue;
     }
 
-    if (/^\\s*([-*_])(?:\\s*\\1){2,}\\s*$/.test(line)) {
+    if (/^\s*([-*_])(?:\s*\1){2,}\s*$/.test(line)) {
       blocks.push(<hr key={blocks.length} />);
       index += 1;
       continue;
@@ -113,18 +113,18 @@ export default function MarkdownRenderer({ content = "" }) {
       continue;
     }
 
-    if (/^\\s*>/.test(line)) {
+    if (/^\s*>/.test(line)) {
       const quote = [];
-      while (index < lines.length && /^\\s*>/.test(lines[index])) quote.push(lines[index++].replace(/^\\s*>\\s?/, ""));
+      while (index < lines.length && /^\s*>/.test(lines[index])) quote.push(lines[index++].replace(/^\s*>\s?/, ""));
       blocks.push(<blockquote key={blocks.length}><p>{inlineParts(quote.join(" "))}</p></blockquote>);
       continue;
     }
 
-    if (/^\\s*[-*+]\\s+/.test(line) || /^\\s*\\d+[.)]\\s+/.test(line)) {
-      const ordered = /^\\s*\\d+[.)]\\s+/.test(line);
+    if (/^\s*[-*+]\s+/.test(line) || /^\s*\d+[.)]\s+/.test(line)) {
+      const ordered = /^\s*\d+[.)]\s+/.test(line);
       const Tag = ordered ? "ol" : "ul";
       const items = [];
-      const matcher = ordered ? /^\\s*\\d+[.)]\\s+/ : /^\\s*[-*+]\\s+/;
+      const matcher = ordered ? /^\s*\d+[.)]\s+/ : /^\s*[-*+]\s+/;
       while (index < lines.length && matcher.test(lines[index])) items.push(lines[index++].replace(matcher, ""));
       blocks.push(<Tag key={blocks.length}>{items.map((item, i) => <li key={i}>{inlineParts(item)}</li>)}</Tag>);
       continue;
@@ -132,7 +132,7 @@ export default function MarkdownRenderer({ content = "" }) {
 
     const paragraph = [line.trim()];
     index += 1;
-    while (index < lines.length && lines[index].trim() && !/^(#{1,3}\\s|\\s*```|\\s*>|\\s*[-*+]\\s+|\\s*\\d+[.)]\\s+)/.test(lines[index])) {
+    while (index < lines.length && lines[index].trim() && !/^(#{1,3}\s|\s*```|\s*>|\s*[-*+]\s+|\s*\d+[.)]\s+)/.test(lines[index])) {
       paragraph.push(lines[index++].trim());
     }
     blocks.push(<p key={blocks.length}>{inlineParts(paragraph.join(" "))}</p>);

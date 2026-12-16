@@ -173,3 +173,15 @@ test("publication Markdown is bounded to prevent oversized content submissions",
   assert.equal(result.success, false);
   assert.match(result.error, /Article body/);
 });
+
+
+test("legacy publications without a content type remain formal publications", () => {
+  const result = parseEntry({
+    kind: "publications",
+    title: "Existing publication",
+    status: "published",
+    payload: { summary: "An existing publication summary." }
+  });
+  assert.equal(result.success, true);
+  assert.equal(result.data.payload.contentType, "formal-publication");
+});

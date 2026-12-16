@@ -1870,7 +1870,13 @@ summary:focus-visible {
 .security-case-study-card h2 a:hover {
   color: var(--accent);
 }
-.project-detail-hero figcaption {
+.project-architecture-figure {
+  margin: 0 0 58px;
+}
+.project-architecture-figure .project-detail-hero {
+  margin: 0;
+}
+.project-architecture-figure figcaption {
   margin-top: 8px;
   color: var(--muted);
   font: 10px var(--mono);

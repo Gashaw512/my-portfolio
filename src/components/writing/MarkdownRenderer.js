@@ -11,11 +11,21 @@ export function slugifyHeading(value) {
 }
 
 export function extractHeadings(markdown) {
+  const counts = {};
+  let inFence = false;
   return String(markdown || "").split(/\r?\n/).reduce((headings, line) => {
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence;
+      return headings;
+    }
+    if (inFence) return headings;
     const match = /^(#{2,3})\s+(.+?)\s*#*\s*$/.exec(line);
     if (match) {
       const title = match[2].replace(/\*\*/g, "").replace(/\*/g, "").replace(/`/g, "");
-      headings.push({ level: match[1].length, title, id: slugifyHeading(title) });
+      const baseId = slugifyHeading(title) || "section";
+      counts[baseId] = (counts[baseId] || 0) + 1;
+      const id = counts[baseId] === 1 ? baseId : `${baseId}-${counts[baseId]}`;
+      headings.push({ level: match[1].length, title, id });
     }
     return headings;
   }, []);
@@ -71,6 +81,7 @@ function cells(line) {
 export default function MarkdownRenderer({ content = "" }) {
   const lines = String(content).replace(/\r\n?/g, "\n").split("\n");
   const blocks = [];
+  const headingCounts = {};
   let index = 0;
   while (index < lines.length) {
     const line = lines[index];
@@ -92,7 +103,9 @@ export default function MarkdownRenderer({ content = "" }) {
       const level = heading[1].length;
       const Tag = `h${level}`;
       const title = heading[2];
-      const id = slugifyHeading(title);
+      const baseId = slugifyHeading(title) || "section";
+      headingCounts[baseId] = (headingCounts[baseId] || 0) + 1;
+      const id = headingCounts[baseId] === 1 ? baseId : `${baseId}-${headingCounts[baseId]}`;
       blocks.push(<Tag id={id} key={blocks.length}>{inlineParts(title)}</Tag>);
       index += 1;
       continue;

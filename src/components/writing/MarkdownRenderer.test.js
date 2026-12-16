@@ -32,3 +32,11 @@ test("table of contents ignores fenced code and disambiguates repeated headings"
     { level: 2, title: "Overview", id: "overview-2" }
   ]);
 });
+
+
+test("renders strikethrough and accessible image captions", () => {
+  render(<MarkdownRenderer content={'~~outdated~~\n\n![Architecture](https://example.com/architecture.png "System architecture overview")'} />);
+  expect(screen.getByText("outdated").tagName).toBe("DEL");
+  expect(screen.getByRole("img", { name: "Architecture" })).toHaveAttribute("src", "https://example.com/architecture.png");
+  expect(screen.getByText("System architecture overview")).toBeInTheDocument();
+});

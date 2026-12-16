@@ -346,6 +346,16 @@ function EntryEditor({ entry, kind, busy, onCancel, onSave, onDelete, onUpload }
     onCancel();
   }
 
+  useEffect(() => {
+    if (!isDirty || busy) return undefined;
+    const warnBeforeExit = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warnBeforeExit);
+    return () => window.removeEventListener("beforeunload", warnBeforeExit);
+  }, [isDirty, busy]);
+
   async function submit(event) {
     event.preventDefault();
     setError("");

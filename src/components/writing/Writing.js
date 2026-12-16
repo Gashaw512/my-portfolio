@@ -28,7 +28,7 @@ function ArticleCard({ item }) {
   );
 }
 
-function ArticleDetail({ item }) {
+function ArticleDetail({ item, items }) {
   const data = item.payload || {};
   useEffect(() => {
     const title = (data.seoTitle || `${item.title} | Gashaw Kidanu`).slice(0, 70);
@@ -46,6 +46,7 @@ function ArticleDetail({ item }) {
   const headings = useMemo(() => extractHeadings(data.content || ""), [data.content]);
   const { items: projects } = usePublicContent("projects");
   const related = (data.relatedProjects || []).map((slug) => projects.find((candidate) => candidate.slug === slug)).filter(Boolean);
+  const relatedArticles = (data.relatedArticles || []).map((slug) => items.find((candidate) => candidate.slug === slug)).filter((candidate) => candidate && candidate.slug !== item.slug);
   const type = data.contentType || "formal-publication";
   const labels = { article: "TECHNICAL ARTICLE", research: "RESEARCH", "technical-note": "TECHNICAL NOTE", "formal-publication": "FORMAL PUBLICATION" };
   return (
@@ -70,6 +71,7 @@ function ArticleDetail({ item }) {
           {Array.isArray(data.references) && data.references.length > 0 && <section className="writing-references"><h2>References</h2><ol>{data.references.map((url) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{url}</a></li>)}</ol></section>}
           {Array.isArray(data.links) && data.links.length > 0 && <section className="writing-references"><h2>Further reading</h2><ul>{data.links.map((url) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{url}</a></li>)}</ul></section>}
           {related.length > 0 && <section className="writing-related"><h2>Related work</h2><ul>{related.map((project) => <li key={project.slug}><Link to={`/project/${encodeURIComponent(project.slug)}`}>{project.title}</Link></li>)}</ul></section>}
+          {relatedArticles.length > 0 && <section className="writing-related"><h2>Related articles</h2><ul>{relatedArticles.map((article) => <li key={article.slug}><Link to={`/writing/${encodeURIComponent(article.slug)}`}>{article.title}</Link></li>)}</ul></section>}
         </div>
       </div>
     </article>
@@ -84,7 +86,7 @@ export default function Writing() {
   if (slug) {
     if (loading && !selected) return <section className="page-shell content-wrap"><p role="status">Loading article…</p></section>;
     if (!selected) return <section className="page-shell content-wrap"><span className="section-index">WRITING / NOT FOUND</span><h1>Article<br /><em>unavailable.</em></h1><Link className="text-link" to="/writing">Back to writing ↗</Link></section>;
-    return <ArticleDetail item={selected} />;
+    return <ArticleDetail item={selected} items={items} />;
   }
 
   const sortedItems = [...items].sort((a, b) => {

@@ -8,7 +8,7 @@ module.exports = async function handler(req, res, dependencies = {}) {
     return res.status(405).end();
   }
 
-  const staticPaths = ["/", "/about", "/project", "/security-case-studies", "/experience", "/skills", "/education", "/certifications", "/publications", "/achievements", "/resume", "/contact"];
+  const staticPaths = ["/", "/about", "/project", "/security-case-studies", "/writing", "/experience", "/skills", "/education", "/certifications", "/publications", "/achievements", "/resume", "/contact"];
   try {
     const client = (dependencies.createPublicClient || createPublicClient)();
     const { data, error } = await client

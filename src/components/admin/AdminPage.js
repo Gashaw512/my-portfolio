@@ -575,13 +575,21 @@ export default function AdminPage() {
   const [section, setSection] = useState("dashboard");
   const [items, setItems] = useState([]);
   const [kind, setKind] = useState("projects");
+  const [contentSearch, setContentSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [editor, setEditor] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [passwordUpdated, setPasswordUpdated] = useState(false);
 
-  const filteredItems = useMemo(() => items.filter((item) => item.kind === kind), [items, kind]);
+  const collectionItems = useMemo(() => items.filter((item) => item.kind === kind), [items, kind]);
+  const filteredItems = useMemo(() => collectionItems.filter((item) => {
+    const matchesStatus = statusFilter === "all" || item.status === statusFilter;
+    const term = contentSearch.trim().toLowerCase();
+    const matchesSearch = !term || [item.title, item.slug, item.payload?.summary, item.payload?.category, ...(item.payload?.tags || [])].filter(Boolean).join(" ").toLowerCase().includes(term);
+    return matchesStatus && matchesSearch;
+  }), [collectionItems, contentSearch, statusFilter]);
   const lastUpdated = useMemo(() => items.reduce((latest, item) => {
     if (!item.updated_at) return latest;
     return !latest || new Date(item.updated_at) > new Date(latest) ? item.updated_at : latest;
@@ -769,6 +777,10 @@ export default function AdminPage() {
                 <div><span className="section-index">MANAGE / {kind.toUpperCase()}</span><h1>{collectionLabels[kind]}</h1><p>{filteredItems.length} total · {filteredItems.filter((item) => item.status === "published").length} published</p></div>
                 <button className="button-primary" type="button" onClick={() => setEditor(emptyEntry(kind))}>Add entry <span aria-hidden="true">＋</span></button>
               </header>
+              <div className="admin-content-filters">
+                <label><span className="section-index">SEARCH ENTRIES</span><input type="search" value={contentSearch} onChange={(event) => setContentSearch(event.target.value)} placeholder="Search title, slug, summary or tags" /></label>
+                <label><span className="section-index">PUBLICATION STATUS</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All entries</option><option value="draft">Drafts</option><option value="published">Published</option></select></label>
+              </div>
               {editor && (
                 <EntryEditor
                   entry={editor.id ? editor : null}
@@ -780,7 +792,7 @@ export default function AdminPage() {
                   onUpload={uploadMedia}
                 />
               )}
-              {filteredItems.length === 0 && !editor ? <p className="admin-empty">No entries here yet. Add the first one when you are ready.</p> : (
+              {filteredItems.length === 0 && !editor ? <p className="admin-empty">{collectionItems.length ? "No entries match these filters." : "No entries here yet. Add the first one when you are ready."}</p> : (
                 <div className="admin-entry-list">
                   {filteredItems.map((item) => (
                     <article className="admin-entry-row" key={item.id}>

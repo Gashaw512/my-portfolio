@@ -402,21 +402,23 @@ function EntryEditor({ entry, kind, busy, onCancel, onSave, onDelete, onUpload }
       </div>
       <div className="admin-form-grid admin-payload-grid">
         {collectionFields[kind].map((field) => (
-          <label className={`admin-field ${field.type === "textarea" || field.type === "markdown" || ["list", "urls", "images"].includes(field.type) ? "admin-field-wide" : ""}`} key={field.name}>
-            <span>{field.label}{field.required && <b aria-hidden="true"> *</b>}</span>
-            {field.type === "markdown" && <small>Supports headings, paragraphs, lists, tables, links, images, blockquotes and fenced code. Raw HTML is not rendered.</small>}
-            <FieldInput
-              field={field}
-              value={draft.payload[field.name]}
-              disabled={busy}
-              onChange={(value) => updatePayload(field.name, value)}
-              onUpload={(file) => onUpload(file, field, (url) => {
-                const current = draft.payload[field.name];
-                updatePayload(field.name, field.type === "images" ? [...(Array.isArray(current) ? current : []), url] : url);
-              }).catch((uploadError) => setError(uploadError.message))}
-            />
-          </label>
-          {field.type === "markdown" && <div className="admin-markdown-preview-wrap"><span className="section-index">LIVE PREVIEW / SAFE MARKDOWN</span><div className="admin-markdown-preview"><MarkdownRenderer content={draft.payload[field.name] || ""} /></div></div>}
+          <React.Fragment key={field.name}>
+            <label className={`admin-field ${field.type === "textarea" || field.type === "markdown" || ["list", "urls", "images"].includes(field.type) ? "admin-field-wide" : ""}`}>
+              <span>{field.label}{field.required && <b aria-hidden="true"> *</b>}</span>
+              {field.type === "markdown" && <small>Supports headings, paragraphs, lists, tables, links, images, blockquotes and fenced code. Raw HTML is not rendered.</small>}
+              <FieldInput
+                field={field}
+                value={draft.payload[field.name]}
+                disabled={busy}
+                onChange={(value) => updatePayload(field.name, value)}
+                onUpload={(file) => onUpload(file, field, (url) => {
+                  const current = draft.payload[field.name];
+                  updatePayload(field.name, field.type === "images" ? [...(Array.isArray(current) ? current : []), url] : url);
+                }).catch((uploadError) => setError(uploadError.message))}
+              />
+            </label>
+            {field.type === "markdown" && <div className="admin-markdown-preview-wrap"><span className="section-index">LIVE PREVIEW / SAFE MARKDOWN</span><div className="admin-markdown-preview"><MarkdownRenderer content={draft.payload[field.name] || ""} /></div></div>}
+          </React.Fragment>
         ))}
       </div>
       {error && <p className="admin-alert" role="alert">{error}</p>}

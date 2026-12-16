@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import usePublicContent from "../../hooks/usePublicContent";
 import MarkdownRenderer, { extractHeadings } from "./MarkdownRenderer";
@@ -30,6 +30,19 @@ function ArticleCard({ item }) {
 
 function ArticleDetail({ item }) {
   const data = item.payload || {};
+  useEffect(() => {
+    const title = data.seoTitle || `${item.title} | Gashaw Kidanu`;
+    const description = data.seoDescription || data.summary || "Technical writing and research by Gashaw Kidanu.";
+    document.title = title;
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", description);
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute("content", title);
+    const ogDescription = document.querySelector('meta[property="og:description"]');
+    if (ogDescription) ogDescription.setAttribute("content", description);
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute("href", `${window.location.origin}/writing/${encodeURIComponent(item.slug)}`);
+  }, [item.slug, item.title, data.seoTitle, data.seoDescription, data.summary]);
   const headings = useMemo(() => extractHeadings(data.content || ""), [data.content]);
   const { items: projects } = usePublicContent("projects");
   const related = (data.relatedProjects || []).map((slug) => projects.find((candidate) => candidate.slug === slug)).filter(Boolean);

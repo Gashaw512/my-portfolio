@@ -23,6 +23,7 @@ function hasDetailContent(value) {
 export default function ProjectDetail() {
   const { slug } = useParams();
   const { items, loading, error } = usePublicContent("projects");
+  const { items: articles } = usePublicContent("publications");
   const project = items.find((item) => item.slug === slug);
 
   if (loading && !project) return <section className="page-shell content-wrap"><p role="status">Loading project…</p></section>;
@@ -55,6 +56,7 @@ export default function ProjectDetail() {
     ["Security considerations", details.securityConsiderations],
     ["Lessons learned", details.lessonsLearned]
   ].filter(([, content]) => hasDetailContent(content));
+  const relatedArticles = (details.relatedArticles || []).map((articleSlug) => articles.find((article) => article.slug === articleSlug)).filter(Boolean);
   const secondaryDetails = [
     ["Key features", details.features],
     ["Technologies and tools", details.technologies]
@@ -83,6 +85,7 @@ export default function ProjectDetail() {
           {secondaryDetails.length > 0 && <aside className="project-detail-aside">{secondaryDetails.map(([title, content]) => <DetailSection key={title} title={title}>{content}</DetailSection>)}</aside>}
         </div>
       )}
+      {relatedArticles.length > 0 && <section className="writing-related project-related-articles"><h2>Related writing</h2><ul>{relatedArticles.map((article) => <li key={article.slug}><Link to={`/writing/${encodeURIComponent(article.slug)}`}>{article.title}</Link></li>)}</ul></section>}
       {(details.screenshots || []).length > 0 && (
         <section className="project-screenshots" aria-label="Project screenshots">
           {details.screenshots.map((src) => <img src={src} alt={`${project.title} screenshot`} loading="lazy" decoding="async" key={src} />)}

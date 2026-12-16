@@ -3,6 +3,7 @@ import collectionConfig from "../../data/collections";
 import { useAuth } from "../../contexts/AuthContext";
 import { apiRequest } from "../../lib/api";
 import { supabase } from "../../lib/supabase";
+import MarkdownRenderer from "../writing/MarkdownRenderer";
 
 const collectionFields = collectionConfig.collectionFields;
 const collectionLabels = collectionConfig.collectionLabels;
@@ -276,11 +277,13 @@ function FieldInput({ field, value, onChange, onUpload, disabled }) {
     );
   }
 
-  if (field.type === "textarea" || isList) {
+  if (field.type === "select") { return <select value={textValue} onChange={(event) => onChange(event.target.value)} disabled={disabled}>{(field.options || []).map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}</select>; }
+
+  if (field.type === "textarea" || field.type === "markdown" || isList) {
     return (
       <>
         <textarea
-          rows={field.type === "textarea" ? 5 : 4}
+          rows={field.type === "markdown" ? 18 : field.type === "textarea" ? 5 : 4}
           value={textValue}
           onChange={(event) => onChange(isList ? event.target.value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean) : event.target.value)}
           disabled={disabled}
@@ -381,7 +384,7 @@ function EntryEditor({ entry, kind, busy, onCancel, onSave, onDelete, onUpload }
       </div>
       <div className="admin-form-grid admin-payload-grid">
         {collectionFields[kind].map((field) => (
-          <label className={`admin-field ${field.type === "textarea" || ["list", "urls", "images"].includes(field.type) ? "admin-field-wide" : ""}`} key={field.name}>
+          <label className={`admin-field ${field.type === "textarea" || field.type === "markdown" || ["list", "urls", "images"].includes(field.type) ? "admin-field-wide" : ""}`} key={field.name}>
             <span>{field.label}{field.required && <b aria-hidden="true"> *</b>}</span>
             <FieldInput
               field={field}
@@ -393,6 +396,7 @@ function EntryEditor({ entry, kind, busy, onCancel, onSave, onDelete, onUpload }
                 updatePayload(field.name, field.type === "images" ? [...(Array.isArray(current) ? current : []), url] : url);
               }).catch((uploadError) => setError(uploadError.message))}
             />
+            {field.type === "markdown" && <div className="admin-markdown-preview-wrap"><span className="section-index">LIVE PREVIEW / SANITIZED MARKDOWN</span><div className="admin-markdown-preview"><MarkdownRenderer content={draft.payload[field.name] || ""} /></div></div>}
           </label>
         ))}
       </div>
@@ -428,7 +432,7 @@ function Dashboard({ items, lastUpdated, onSelect }) {
     ["Experience entries", items.filter((item) => item.kind === "experience").length, "experience"],
     ["Certifications", items.filter((item) => item.kind === "certifications").length, "certifications"],
     ["Skill categories", items.filter((item) => item.kind === "skills").length, "skills"],
-    ["Publications", items.filter((item) => item.kind === "publications").length, "publications"]
+    ["Writing and publications", items.filter((item) => item.kind === "publications").length, "publications"]
   ];
 
   return (

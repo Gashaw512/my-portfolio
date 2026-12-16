@@ -17,7 +17,7 @@ const emptyEntry = (kind) => ({
     field.name,
     field.type === "list" || field.type === "urls" || field.type === "images"
       ? []
-      : field.type === "checkbox" ? false : ""
+      : field.type === "checkbox" ? false : field.type === "select" ? (field.options?.[0]?.value || "") : ""
   ])),
   status: "draft",
   featured: false,
@@ -584,6 +584,7 @@ export default function AdminPage() {
   const [kind, setKind] = useState("projects");
   const [contentSearch, setContentSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [featuredFilter, setFeaturedFilter] = useState("all");
   const [editor, setEditor] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -593,10 +594,11 @@ export default function AdminPage() {
   const collectionItems = useMemo(() => items.filter((item) => item.kind === kind), [items, kind]);
   const filteredItems = useMemo(() => collectionItems.filter((item) => {
     const matchesStatus = statusFilter === "all" || item.status === statusFilter;
+    const matchesFeatured = featuredFilter === "all" || (featuredFilter === "featured" ? item.featured : !item.featured);
     const term = contentSearch.trim().toLowerCase();
     const matchesSearch = !term || [item.title, item.slug, item.payload?.summary, item.payload?.category, ...(item.payload?.tags || [])].filter(Boolean).join(" ").toLowerCase().includes(term);
-    return matchesStatus && matchesSearch;
-  }), [collectionItems, contentSearch, statusFilter]);
+    return matchesStatus && matchesFeatured && matchesSearch;
+  }), [collectionItems, contentSearch, statusFilter, featuredFilter]);
   const lastUpdated = useMemo(() => items.reduce((latest, item) => {
     if (!item.updated_at) return latest;
     return !latest || new Date(item.updated_at) > new Date(latest) ? item.updated_at : latest;
@@ -787,6 +789,7 @@ export default function AdminPage() {
               <div className="admin-content-filters">
                 <label><span className="section-index">SEARCH ENTRIES</span><input type="search" value={contentSearch} onChange={(event) => setContentSearch(event.target.value)} placeholder="Search title, slug, summary or tags" /></label>
                 <label><span className="section-index">PUBLICATION STATUS</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All entries</option><option value="draft">Drafts</option><option value="published">Published</option></select></label>
+                <label><span className="section-index">FEATURED</span><select value={featuredFilter} onChange={(event) => setFeaturedFilter(event.target.value)}><option value="all">All entries</option><option value="featured">Featured only</option><option value="standard">Not featured</option></select></label>
               </div>
               {editor && (
                 <EntryEditor

@@ -103,31 +103,6 @@ function EntryContent({ kind, entry, index }) {
   }
   if (kind === "publications") {
     return (
-      <article className="portfolio-card publication-card" data-reveal>
-        {payload.imageUrl && <img src={payload.imageUrl} alt="" loading="lazy" decoding="async" />}
-        <span className="section-index">{payload.category || "PUBLICATION"}{payload.publicationDate ? ` / ${payload.publicationDate}` : ""}</span>
-        <h2><Link to={`/writing/${encodeURIComponent(entry.slug)}`}>{entry.title}</Link></h2>
-        {payload.subtitle && <h3>{payload.subtitle}</h3>}
-        <p>{payload.summary}</p>
-        <Link className="text-link" to={`/writing/${encodeURIComponent(entry.slug)}`}>Read article <span aria-hidden="true">↗</span></Link>
-        {(payload.tags || []).length > 0 && <div className="skill-tags">{payload.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}
-        <EntryLinks links={payload.links} />
-      </article>
-    );
-  }
-  return (
-      <article className="portfolio-card publication-card" data-reveal>
-        {payload.imageUrl && <img src={payload.imageUrl} alt="" loading="lazy" decoding="async" />}
-        <span className="section-index">{payload.category || "PUBLICATION"}{payload.publicationDate ? ` / ${payload.publicationDate}` : ""}</span>
-        <h2>{entry.title}</h2>
-        <p>{payload.summary}</p>
-        {payload.content && <details><summary>Read article</summary><div className="publication-content">{payload.content.split(/\n{2,}/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div></details>}
-        {(payload.tags || []).length > 0 && <div className="skill-tags">{payload.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}
-        <EntryLinks links={payload.links} />
-      </article>
-    );
-  }
-  return (
     <article className="portfolio-card" data-reveal>
       <span className="section-index">{payload.category || "PROFESSIONAL ACTIVITY"}{payload.date ? ` / ${payload.date}` : ""}</span>
       <h2>{entry.title}</h2>

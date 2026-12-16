@@ -51,6 +51,13 @@ function LoginPanel() {
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
   }, []);
 
+  const isDirty = JSON.stringify(draft) !== JSON.stringify(entry || emptyEntry(kind));
+
+  function requestClose() {
+    if (isDirty && !window.confirm("Discard unsaved changes to this entry?")) return;
+    onCancel();
+  }
+
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
@@ -355,7 +362,7 @@ function EntryEditor({ entry, kind, busy, onCancel, onSave, onDelete, onUpload }
           <span className="section-index">{entry ? "EDIT ENTRY" : "NEW ENTRY"}</span>
           <h2>{entry ? entry.title : `Add ${collectionLabels[kind].toLowerCase().replace(/s$/, "")}`}</h2>
         </div>
-        <button className="admin-quiet-button" type="button" onClick={onCancel}>Close editor</button>
+        <button className="admin-quiet-button" type="button" onClick={requestClose}>Close editor</button>
       </div>
       <div className="admin-form-grid">
         <label className="admin-field">
@@ -404,7 +411,7 @@ function EntryEditor({ entry, kind, busy, onCancel, onSave, onDelete, onUpload }
       <div className="admin-form-actions">
         <button className="button-primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Save entry"}</button>
         {entry && <button className="admin-delete-button" type="button" onClick={() => onDelete(entry)} disabled={busy}>Delete entry</button>}
-        <button className="admin-quiet-button" type="button" onClick={onCancel} disabled={busy}>Cancel</button>
+        <button className="admin-quiet-button" type="button" onClick={requestClose} disabled={busy}>Cancel</button>
       </div>
     </form>
   );

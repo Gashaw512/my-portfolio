@@ -78,13 +78,19 @@ const collectionFields = {
     { name: "description", label: "Description", type: "textarea" }
   ],
   publications: [
-    { name: "summary", label: "Summary", type: "textarea", required: true },
-    { name: "content", label: "Article content", type: "textarea" },
+    { name: "contentType", label: "Content type", type: "select", options: [{ value: "article", label: "Technical article" }, { value: "research", label: "Research" }, { value: "technical-note", label: "Technical note" }, { value: "formal-publication", label: "Formal publication" }] },
+    { name: "summary", label: "Summary / standfirst", type: "textarea", required: true },
+    { name: "content", label: "Article body (Markdown)", type: "markdown" },
+    { name: "subtitle", label: "Subtitle", type: "text" },
     { name: "category", label: "Category", type: "text" },
     { name: "publicationDate", label: "Publication date", type: "date" },
     { name: "imageUrl", label: "Featured image URL", type: "image" },
     { name: "tags", label: "Tags", type: "list" },
-    { name: "links", label: "External links", type: "urls" }
+    { name: "links", label: "External links", type: "urls" },
+    { name: "references", label: "References (one URL per line)", type: "urls" },
+    { name: "relatedProjects", label: "Related project slugs", type: "list" },
+    { name: "seoTitle", label: "SEO title", type: "text" },
+    { name: "seoDescription", label: "SEO description", type: "textarea" }
   ],
   achievements: [
     { name: "category", label: "Type (award, conference, community, etc.)", type: "text", required: true },

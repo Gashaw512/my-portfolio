@@ -49,7 +49,11 @@ export default function ProjectDetail() {
     ["Proposed solution", details.solution],
     ["Technical architecture", details.architecture],
     ["My contribution", details.contribution],
-    ["Outcomes and impact", details.outcomes]
+    ["Outcomes and impact", details.outcomes],
+    ["My role", details.role],
+    ["Engineering challenges", details.engineeringChallenges],
+    ["Security considerations", details.securityConsiderations],
+    ["Lessons learned", details.lessonsLearned]
   ].filter(([, content]) => hasDetailContent(content));
   const secondaryDetails = [
     ["Key features", details.features],
@@ -70,7 +74,9 @@ export default function ProjectDetail() {
           </div>
         )}
       </header>
-      {details.imageUrl && <img className="project-detail-hero" src={details.imageUrl} alt={`${project.title} project`} />}
+      {details.projectType && <p className="project-type">{details.projectType}{details.projectStatus ? ` / ${details.projectStatus}` : ""}</p>}
+      {details.imageUrl && <img className="project-detail-hero" src={details.imageUrl} alt={`${project.title} project`} />
+      {details.architectureDiagram && <figure className="project-detail-hero"><img src={details.architectureDiagram} alt={`${project.title} architecture diagram`} loading="lazy" decoding="async" /><figcaption>System architecture</figcaption></figure>}
       {hasCaseStudy && (
         <div className="project-detail-grid">
           {primaryDetails.length > 0 && <div>{primaryDetails.map(([title, content]) => <DetailSection key={title} title={title}>{content}</DetailSection>)}</div>}

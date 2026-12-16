@@ -40,8 +40,11 @@ function PageMetadata() {
 
   useEffect(() => {
     const isProjectDetail = pathname.startsWith("/project/");
+    const isSecurityCaseStudy = pathname.startsWith("/security-case-studies/");
     const [title, description] = pageMetadata[pathname] || (isProjectDetail
       ? ["Project details | Gashaw Kidanu", "Project details and technical case studies by Gashaw Kidanu."]
+      : isSecurityCaseStudy
+        ? ["Security case study | Gashaw Kidanu", "Application security case study and technical context by Gashaw Kidanu."]
       : ["Page not found | Gashaw Kidanu", "The requested portfolio page could not be found."]);
     document.title = title;
     const descriptionTag = document.querySelector('meta[name="description"]');

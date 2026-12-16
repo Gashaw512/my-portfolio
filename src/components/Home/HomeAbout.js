@@ -84,7 +84,7 @@ const HomeAbout = () => {
 
     <section className="beyond-section">
       <div className="content-wrap beyond-inner" data-reveal>
-        <span className="section-index">03 / BEYOND THE CODE</span>
+        <span className="section-index">04 / BEYOND THE CODE</span>
         <div>
           <h2>Technology should<br />make a difference <em>somewhere.</em></h2>
           <p>
@@ -95,7 +95,7 @@ const HomeAbout = () => {
       </div>
     </section>
     <section className="portfolio-shortcuts content-wrap" aria-label="Explore portfolio sections" data-reveal>
-      <span className="section-index">04 / FIELD NOTES</span>
+      <span className="section-index">05 / FIELD NOTES</span>
       <div>
         <Link to="/experience">Experience <span aria-hidden="true">↗</span></Link>
         <Link to="/skills">Technical skills <span aria-hidden="true">↗</span></Link>

@@ -4,7 +4,9 @@ import usePublicContent from "../../hooks/usePublicContent";
 
 const HomeAbout = () => {
   const { items, error } = usePublicContent("projects");
+  const { items: caseStudies } = usePublicContent("security_case_studies");
   const projects = items.filter((project) => project.featured).slice(0, 3);
+  const featuredCaseStudies = caseStudies.filter((item) => item.featured).slice(0, 2);
 
   return (
   <>
@@ -57,6 +59,27 @@ const HomeAbout = () => {
           </Link>
         ))}
       </div>
+    </section>
+
+    <section className="work-section content-wrap security-feature-section">
+      <div className="work-heading" data-reveal>
+        <div><span className="section-index">03 / SECURITY CASE STUDIES</span><h2>Security in<br /><em>the real world.</em></h2></div>
+        <Link to="/security-case-studies" className="text-link">View all case studies <span aria-hidden="true">↗</span></Link>
+      </div>
+      {featuredCaseStudies.length > 0 ? (
+        <div className="portfolio-card-grid">
+          {featuredCaseStudies.map((item, index) => (
+            <article className="portfolio-card" key={item.id || item.slug} data-reveal>
+              <span className="section-index">SECURITY NOTE / {String(index + 1).padStart(2, "0")}</span>
+              <h3><Link to={`/security-case-studies/${encodeURIComponent(item.slug)}`}>{item.title}</Link></h3>
+              <p>{item.payload.summary}</p>
+              <Link className="text-link" to={`/security-case-studies/${encodeURIComponent(item.slug)}`}>Read case study <span aria-hidden="true">↗</span></Link>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p className="intro-text">Security case studies will appear here when they are ready for public release.</p>
+      )}
     </section>
 
     <section className="beyond-section">

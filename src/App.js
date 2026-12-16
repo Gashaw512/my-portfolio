@@ -30,6 +30,7 @@ const pageMetadata = {
   "/education": ["Education | Gashaw Kidanu", "Education and professional learning."],
   "/certifications": ["Certifications | Gashaw Kidanu", "Published certifications and training with verification details."],
   "/publications": ["Publications and Research | Gashaw Kidanu", "Technical articles, cybersecurity research, and professional insights."],
+  "/writing": ["Writing | Gashaw Kidanu", "Technical writing, cybersecurity research, and professional insights."],
   "/achievements": ["Achievements | Gashaw Kidanu", "Professional activities, awards, speaking, community, and open-source contributions."],
   "/resume": ["CV | Gashaw Kidanu", "View and download the latest published curriculum vitae of Gashaw Kidanu."],
   "/contact": ["Contact | Gashaw Kidanu", "Contact Gashaw Kidanu about cybersecurity, information security, software, and professional opportunities."]
@@ -149,6 +150,7 @@ function PublicSite() {
               <Route path="/education" element={<PortfolioSection kind="education" />} />
               <Route path="/certifications" element={<PortfolioSection kind="certifications" />} />
               <Route path="/publications" element={<PortfolioSection kind="publications" />} />
+              <Route path="/writing" element={<PortfolioSection kind="publications" />} />
               <Route path="/achievements" element={<PortfolioSection kind="achievements" />} />
               <Route path="/resume" element={<Resume />} />
               <Route path="/contact" element={<Contact />} />

@@ -31,8 +31,8 @@ function ArticleCard({ item }) {
 function ArticleDetail({ item }) {
   const data = item.payload || {};
   useEffect(() => {
-    const title = data.seoTitle || `${item.title} | Gashaw Kidanu`;
-    const description = data.seoDescription || data.summary || "Technical writing and research by Gashaw Kidanu.";
+    const title = (data.seoTitle || `${item.title} | Gashaw Kidanu`).slice(0, 70);
+    const description = (data.seoDescription || data.summary || "Technical writing and research by Gashaw Kidanu.").slice(0, 320);
     document.title = title;
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute("content", description);

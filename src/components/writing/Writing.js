@@ -28,10 +28,11 @@ function ArticleCard({ item }) {
   );
 }
 
-function ArticleDetail({ item, items }) {
+function ArticleDetail({ item }) {
   const data = item.payload || {};
   const headings = useMemo(() => extractHeadings(data.content || ""), [data.content]);
-  const related = (data.relatedProjects || []).map((slug) => items.find((candidate) => candidate.slug === slug)).filter(Boolean);
+  const { items: projects } = usePublicContent("projects");
+  const related = (data.relatedProjects || []).map((slug) => projects.find((candidate) => candidate.slug === slug)).filter(Boolean);
   const type = data.contentType || "formal-publication";
   const labels = { article: "TECHNICAL ARTICLE", research: "RESEARCH", "technical-note": "TECHNICAL NOTE", "formal-publication": "FORMAL PUBLICATION" };
   return (
@@ -70,7 +71,7 @@ export default function Writing() {
   if (slug) {
     if (loading && !selected) return <section className="page-shell content-wrap"><p role="status">Loading article…</p></section>;
     if (!selected) return <section className="page-shell content-wrap"><span className="section-index">WRITING / NOT FOUND</span><h1>Article<br /><em>unavailable.</em></h1><Link className="text-link" to="/writing">Back to writing ↗</Link></section>;
-    return <ArticleDetail item={selected} items={items} />;
+    return <ArticleDetail item={selected} />;
   }
 
   const sortedItems = [...items].sort((a, b) => {

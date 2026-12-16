@@ -24,3 +24,11 @@ test("extracts stable article headings for the table of contents", () => {
   ]);
   expect(slugifyHeading("Access Control & Sessions")).toBe("access-control-sessions");
 });
+
+
+test("table of contents ignores fenced code and disambiguates repeated headings", () => {
+  expect(extractHeadings("## Overview\n\n```md\n## Not a section\n```\n\n## Overview")).toEqual([
+    { level: 2, title: "Overview", id: "overview" },
+    { level: 2, title: "Overview", id: "overview-2" }
+  ]);
+});

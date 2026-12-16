@@ -816,7 +816,7 @@ export default function AdminPage() {
                       <button type="button" className="admin-quiet-button" onClick={() => setEditor({
                         ...item,
                         sortOrder: item.sort_order,
-                        payload: { ...item.payload }
+                        payload: { ...emptyEntry(item.kind).payload, ...item.payload }
                       })}>Edit</button>
                     </article>
                   ))}

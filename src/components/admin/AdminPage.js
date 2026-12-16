@@ -796,7 +796,7 @@ export default function AdminPage() {
           {kinds.includes(section) && (
             <section className="admin-collection">
               <header className="admin-collection-heading">
-                <div><span className="section-index">MANAGE / {kind.toUpperCase()}</span><h1>{collectionLabels[kind]}</h1><p>{filteredItems.length} total · {filteredItems.filter((item) => item.status === "published").length} published</p></div>
+                <div><span className="section-index">MANAGE / {kind.toUpperCase()}</span><h1>{collectionLabels[kind]}</h1><p>{collectionItems.length} total · {collectionItems.filter((item) => item.status === "published").length} published</p></div>
                 <button className="button-primary" type="button" onClick={() => setEditor(emptyEntry(kind))}>Add entry <span aria-hidden="true">＋</span></button>
               </header>
               <div className="admin-content-filters">

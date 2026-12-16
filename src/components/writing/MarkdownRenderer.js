@@ -41,7 +41,7 @@ function safeHref(value) {
 }
 
 function inlineParts(source) {
-  const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|\`[^`]+\`|!?\[[^\]]*\]\([^\s)]+(?:\s+["'][^"']*["'])?\))/g;
+  const pattern = /(~~[^~]+~~|\*\*[^*]+\*\*|\*[^*]+\*|\`[^`]+\`|!?\[[^\]]*\]\([^\s)]+(?:\s+["'][^"']*["'])?\))/g;
   const pieces = [];
   let last = 0;
   let match;
@@ -50,6 +50,8 @@ function inlineParts(source) {
     const token = match[0];
     if (token.startsWith("`")) {
       pieces.push(<code key={match.index}>{token.slice(1, -1)}</code>);
+    } else if (token.startsWith("~~")) {
+      pieces.push(<del key={match.index}>{token.slice(2, -2)}</del>);
     } else if (token.startsWith("**")) {
       pieces.push(<strong key={match.index}>{token.slice(2, -2)}</strong>);
     } else if (token.startsWith("*")) {
@@ -95,6 +97,18 @@ export default function MarkdownRenderer({ content = "" }) {
       while (index < lines.length && !/^\s*```\s*$/.test(lines[index])) code.push(lines[index++]);
       if (index < lines.length) index += 1;
       blocks.push(<pre key={blocks.length}><code className={language ? `language-${language}` : undefined}>{code.join("\n")}</code></pre>);
+      continue;
+    }
+
+    const imageOnly = /^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+["']([^"']*)["'])?\)\s*$/.exec(line);
+    if (imageOnly) {
+      const href = safeHref(imageOnly[2]);
+      if (href) {
+        blocks.push(<figure className="markdown-figure" key={blocks.length}><img src={href} alt={imageOnly[1]} loading="lazy" decoding="async" />{imageOnly[3] && <figcaption>{imageOnly[3]}</figcaption>}</figure>);
+      } else {
+        blocks.push(<p key={blocks.length}>{imageOnly[1]}</p>);
+      }
+      index += 1;
       continue;
     }
 

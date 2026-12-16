@@ -447,6 +447,7 @@ async function hasValidFileSignature(file) {
 function Dashboard({ items, lastUpdated, onSelect }) {
   const values = [
     ["Projects", items.filter((item) => item.kind === "projects").length, "projects"],
+    ["Security case studies", items.filter((item) => item.kind === "security_case_studies").length, "security_case_studies"],
     ["Featured projects", items.filter((item) => item.kind === "projects" && item.featured).length, "projects"],
     ["Experience entries", items.filter((item) => item.kind === "experience").length, "experience"],
     ["Certifications", items.filter((item) => item.kind === "certifications").length, "certifications"],

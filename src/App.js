@@ -139,6 +139,7 @@ function PublicSite() {
               <Route path="/project" element={<Project />} />
               <Route path="/project/:slug" element={<ProjectDetail />} />
               <Route path="/security-case-studies" element={<SecurityCaseStudies />} />
+              <Route path="/security-case-studies/:slug" element={<SecurityCaseStudies />} />
               <Route path="/about" element={<About />} />
               <Route path="/experience" element={<PortfolioSection kind="experience" />} />
               <Route path="/skills" element={<PortfolioSection kind="skills" />} />

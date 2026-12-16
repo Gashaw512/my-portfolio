@@ -14,6 +14,7 @@ import { BrowserRouter as Router, Link, Route, Routes, useLocation, useNavigate 
 const Project = lazy(() => import("./components/Projects"));
 const ProjectDetail = lazy(() => import("./components/ProjectDetail"));
 const SecurityCaseStudies = lazy(() => import("./components/SecurityCaseStudies"));
+const Writing = lazy(() => import("./components/writing/Writing"));
 const About = lazy(() => import("./components/About/About"));
 const Resume = lazy(() => import("./components/Resume"));
 const Contact = lazy(() => import("./components/contact/Contact"));
@@ -42,11 +43,14 @@ function PageMetadata() {
   useEffect(() => {
     const isProjectDetail = pathname.startsWith("/project/");
     const isSecurityCaseStudy = pathname.startsWith("/security-case-studies/");
+    const isWritingDetail = pathname.startsWith("/writing/") || pathname.startsWith("/publications/");
     const [title, description] = pageMetadata[pathname] || (isProjectDetail
       ? ["Project details | Gashaw Kidanu", "Project details and technical case studies by Gashaw Kidanu."]
       : isSecurityCaseStudy
         ? ["Security case study | Gashaw Kidanu", "Application security case study and technical context by Gashaw Kidanu."]
-      : ["Page not found | Gashaw Kidanu", "The requested portfolio page could not be found."]);
+        : isWritingDetail
+          ? ["Article | Gashaw Kidanu", "Technical writing and research by Gashaw Kidanu."]
+          : ["Page not found | Gashaw Kidanu", "The requested portfolio page could not be found."]);
     document.title = title;
     const descriptionTag = document.querySelector('meta[name="description"]');
     if (descriptionTag) descriptionTag.setAttribute("content", description);
@@ -149,8 +153,10 @@ function PublicSite() {
               <Route path="/skills" element={<PortfolioSection kind="skills" />} />
               <Route path="/education" element={<PortfolioSection kind="education" />} />
               <Route path="/certifications" element={<PortfolioSection kind="certifications" />} />
-              <Route path="/publications" element={<PortfolioSection kind="publications" />} />
-              <Route path="/writing" element={<PortfolioSection kind="publications" />} />
+              <Route path="/publications" element={<Writing />} />
+              <Route path="/publications/:slug" element={<Writing />} />
+              <Route path="/writing" element={<Writing />} />
+              <Route path="/writing/:slug" element={<Writing />} />
               <Route path="/achievements" element={<PortfolioSection kind="achievements" />} />
               <Route path="/resume" element={<Resume />} />
               <Route path="/contact" element={<Contact />} />

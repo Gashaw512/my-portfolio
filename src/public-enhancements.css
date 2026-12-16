@@ -2095,6 +2095,7 @@ summary:focus-visible {
 .writing-references li,
 .writing-related li { margin: 8px 0; overflow-wrap: anywhere; }
 .admin-markdown-preview-wrap {
+  grid-column: 1 / -1;
   display: block;
   margin-top: 22px;
   padding-top: 18px;

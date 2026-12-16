@@ -51,13 +51,6 @@ function LoginPanel() {
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
   }, []);
 
-  const isDirty = JSON.stringify(draft) !== JSON.stringify(entry || emptyEntry(kind));
-
-  function requestClose() {
-    if (isDirty && !window.confirm("Discard unsaved changes to this entry?")) return;
-    onCancel();
-  }
-
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
@@ -170,13 +163,6 @@ function PasswordRecoveryPanel({ completed, onComplete, onContinue }) {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
-  const isDirty = JSON.stringify(draft) !== JSON.stringify(entry || emptyEntry(kind));
-
-  function requestClose() {
-    if (isDirty && !window.confirm("Discard unsaved changes to this entry?")) return;
-    onCancel();
-  }
 
   async function submit(event) {
     event.preventDefault();
@@ -351,6 +337,13 @@ function EntryEditor({ entry, kind, busy, onCancel, onSave, onDelete, onUpload }
 
   function updatePayload(name, value) {
     setDraft((current) => ({ ...current, payload: { ...current.payload, [name]: value } }));
+  }
+
+  const isDirty = JSON.stringify(draft) !== JSON.stringify(entry || emptyEntry(kind));
+
+  function requestClose() {
+    if (isDirty && !window.confirm("Discard unsaved changes to this entry?")) return;
+    onCancel();
   }
 
   async function submit(event) {

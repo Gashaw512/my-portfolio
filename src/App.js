@@ -21,7 +21,7 @@ const PortfolioSection = lazy(() => import("./components/PortfolioSection"));
 const AdminApp = lazy(() => import("./components/admin/AdminApp"));
 
 const pageMetadata = {
-  "/": ["Gashaw Kidanu | Cybersecurity & Information Security", "Cybersecurity and Information Security Professional working across security operations, fraud technology, analytics, systems, and software."],
+  "/": ["Gashaw Kidanu | Application Security & Software Engineering", "Cybersecurity and Information Security Professional working across security operations, fraud technology, analytics, systems, and software."],
   "/about": ["About | Gashaw Kidanu", "Learn about Gashaw Kidanu's approach to cybersecurity, software, information security, and dependable systems."],
   "/project": ["Projects | Gashaw Kidanu", "Selected cybersecurity, software, privacy, and systems projects by Gashaw Kidanu."],
   "/security-case-studies": ["Security Case Studies | Gashaw Kidanu", "Selected application security and cybersecurity case studies by Gashaw Kidanu."],

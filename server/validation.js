@@ -74,7 +74,7 @@ function parseEntry(input) {
     if ((value === undefined || value === null || value === "") && !field.required) {
       payload[field.name] = field.type === "list" || field.type === "urls" || field.type === "images"
         ? []
-        : field.type === "checkbox" ? false : "";
+        : field.type === "checkbox" ? false : field.type === "select" ? (field.options?.[0]?.value || "") : "";
       continue;
     }
     if (value === undefined || value === null || !validateField(field, value)) {

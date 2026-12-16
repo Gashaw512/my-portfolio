@@ -3,6 +3,7 @@ import collectionConfig from "../../data/collections";
 import { useAuth } from "../../contexts/AuthContext";
 import { apiRequest } from "../../lib/api";
 import { supabase } from "../../lib/supabase";
+import MarkdownRenderer from "../writing/MarkdownRenderer";
 
 const collectionFields = collectionConfig.collectionFields;
 const collectionLabels = collectionConfig.collectionLabels;
@@ -16,7 +17,7 @@ const emptyEntry = (kind) => ({
     field.name,
     field.type === "list" || field.type === "urls" || field.type === "images"
       ? []
-      : field.type === "checkbox" ? false : ""
+      : field.type === "checkbox" ? false : field.type === "select" ? (field.options?.[0]?.value || "") : ""
   ])),
   status: "draft",
   featured: false,
@@ -276,11 +277,14 @@ function FieldInput({ field, value, onChange, onUpload, disabled }) {
     );
   }
 
-  if (field.type === "textarea" || isList) {
+  if (field.type === "select") { return <select value={textValue} onChange={(event) => onChange(event.target.value)} disabled={disabled}>{(field.options || []).map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}</select>; }
+
+  if (field.type === "textarea" || field.type === "markdown" || isList) {
     return (
       <>
         <textarea
-          rows={field.type === "textarea" ? 5 : 4}
+          rows={field.type === "markdown" ? 18 : field.type === "textarea" ? 5 : 4}
+          maxLength={field.type === "markdown" ? 50000 : field.type === "textarea" ? 20000 : 2048}
           value={textValue}
           onChange={(event) => onChange(isList ? event.target.value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean) : event.target.value)}
           disabled={disabled}
@@ -335,6 +339,23 @@ function EntryEditor({ entry, kind, busy, onCancel, onSave, onDelete, onUpload }
     setDraft((current) => ({ ...current, payload: { ...current.payload, [name]: value } }));
   }
 
+  const isDirty = JSON.stringify(draft) !== JSON.stringify(entry || emptyEntry(kind));
+
+  function requestClose() {
+    if (isDirty && !window.confirm("Discard unsaved changes to this entry?")) return;
+    onCancel();
+  }
+
+  useEffect(() => {
+    if (!isDirty || busy) return undefined;
+    const warnBeforeExit = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warnBeforeExit);
+    return () => window.removeEventListener("beforeunload", warnBeforeExit);
+  }, [isDirty, busy]);
+
   async function submit(event) {
     event.preventDefault();
     setError("");
@@ -352,7 +373,7 @@ function EntryEditor({ entry, kind, busy, onCancel, onSave, onDelete, onUpload }
           <span className="section-index">{entry ? "EDIT ENTRY" : "NEW ENTRY"}</span>
           <h2>{entry ? entry.title : `Add ${collectionLabels[kind].toLowerCase().replace(/s$/, "")}`}</h2>
         </div>
-        <button className="admin-quiet-button" type="button" onClick={onCancel}>Close editor</button>
+        <button className="admin-quiet-button" type="button" onClick={requestClose}>Close editor</button>
       </div>
       <div className="admin-form-grid">
         <label className="admin-field">
@@ -381,26 +402,30 @@ function EntryEditor({ entry, kind, busy, onCancel, onSave, onDelete, onUpload }
       </div>
       <div className="admin-form-grid admin-payload-grid">
         {collectionFields[kind].map((field) => (
-          <label className={`admin-field ${field.type === "textarea" || ["list", "urls", "images"].includes(field.type) ? "admin-field-wide" : ""}`} key={field.name}>
-            <span>{field.label}{field.required && <b aria-hidden="true"> *</b>}</span>
-            <FieldInput
-              field={field}
-              value={draft.payload[field.name]}
-              disabled={busy}
-              onChange={(value) => updatePayload(field.name, value)}
-              onUpload={(file) => onUpload(file, field, (url) => {
-                const current = draft.payload[field.name];
-                updatePayload(field.name, field.type === "images" ? [...(Array.isArray(current) ? current : []), url] : url);
-              }).catch((uploadError) => setError(uploadError.message))}
-            />
-          </label>
+          <React.Fragment key={field.name}>
+            <label className={`admin-field ${field.type === "textarea" || field.type === "markdown" || ["list", "urls", "images"].includes(field.type) ? "admin-field-wide" : ""}`}>
+              <span>{field.label}{field.required && <b aria-hidden="true"> *</b>}</span>
+              {field.type === "markdown" && <small>Supports headings, paragraphs, lists, tables, links, images, blockquotes and fenced code. Raw HTML is not rendered.</small>}
+              <FieldInput
+                field={field}
+                value={draft.payload[field.name]}
+                disabled={busy}
+                onChange={(value) => updatePayload(field.name, value)}
+                onUpload={(file) => onUpload(file, field, (url) => {
+                  const current = draft.payload[field.name];
+                  updatePayload(field.name, field.type === "images" ? [...(Array.isArray(current) ? current : []), url] : url);
+                }).catch((uploadError) => setError(uploadError.message))}
+              />
+            </label>
+            {field.type === "markdown" && <div className="admin-markdown-preview-wrap"><span className="section-index">LIVE PREVIEW / SAFE MARKDOWN</span><div className="admin-markdown-preview"><MarkdownRenderer content={draft.payload[field.name] || ""} /></div></div>}
+          </React.Fragment>
         ))}
       </div>
       {error && <p className="admin-alert" role="alert">{error}</p>}
       <div className="admin-form-actions">
         <button className="button-primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Save entry"}</button>
         {entry && <button className="admin-delete-button" type="button" onClick={() => onDelete(entry)} disabled={busy}>Delete entry</button>}
-        <button className="admin-quiet-button" type="button" onClick={onCancel} disabled={busy}>Cancel</button>
+        <button className="admin-quiet-button" type="button" onClick={requestClose} disabled={busy}>Cancel</button>
       </div>
     </form>
   );
@@ -424,11 +449,12 @@ async function hasValidFileSignature(file) {
 function Dashboard({ items, lastUpdated, onSelect }) {
   const values = [
     ["Projects", items.filter((item) => item.kind === "projects").length, "projects"],
+    ["Security case studies", items.filter((item) => item.kind === "security_case_studies").length, "security_case_studies"],
     ["Featured projects", items.filter((item) => item.kind === "projects" && item.featured).length, "projects"],
     ["Experience entries", items.filter((item) => item.kind === "experience").length, "experience"],
     ["Certifications", items.filter((item) => item.kind === "certifications").length, "certifications"],
     ["Skill categories", items.filter((item) => item.kind === "skills").length, "skills"],
-    ["Publications", items.filter((item) => item.kind === "publications").length, "publications"]
+    ["Writing and publications", items.filter((item) => item.kind === "publications").length, "publications"]
   ];
 
   return (
@@ -571,13 +597,23 @@ export default function AdminPage() {
   const [section, setSection] = useState("dashboard");
   const [items, setItems] = useState([]);
   const [kind, setKind] = useState("projects");
+  const [contentSearch, setContentSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [featuredFilter, setFeaturedFilter] = useState("all");
   const [editor, setEditor] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [passwordUpdated, setPasswordUpdated] = useState(false);
 
-  const filteredItems = useMemo(() => items.filter((item) => item.kind === kind), [items, kind]);
+  const collectionItems = useMemo(() => items.filter((item) => item.kind === kind), [items, kind]);
+  const filteredItems = useMemo(() => collectionItems.filter((item) => {
+    const matchesStatus = statusFilter === "all" || item.status === statusFilter;
+    const matchesFeatured = featuredFilter === "all" || (featuredFilter === "featured" ? item.featured : !item.featured);
+    const term = contentSearch.trim().toLowerCase();
+    const matchesSearch = !term || [item.title, item.slug, item.payload?.summary, item.payload?.category, ...(item.payload?.tags || [])].filter(Boolean).join(" ").toLowerCase().includes(term);
+    return matchesStatus && matchesFeatured && matchesSearch;
+  }), [collectionItems, contentSearch, statusFilter, featuredFilter]);
   const lastUpdated = useMemo(() => items.reduce((latest, item) => {
     if (!item.updated_at) return latest;
     return !latest || new Date(item.updated_at) > new Date(latest) ? item.updated_at : latest;
@@ -762,9 +798,14 @@ export default function AdminPage() {
           {kinds.includes(section) && (
             <section className="admin-collection">
               <header className="admin-collection-heading">
-                <div><span className="section-index">MANAGE / {kind.toUpperCase()}</span><h1>{collectionLabels[kind]}</h1><p>{filteredItems.length} total · {filteredItems.filter((item) => item.status === "published").length} published</p></div>
+                <div><span className="section-index">MANAGE / {kind.toUpperCase()}</span><h1>{collectionLabels[kind]}</h1><p>{collectionItems.length} total · {collectionItems.filter((item) => item.status === "published").length} published</p></div>
                 <button className="button-primary" type="button" onClick={() => setEditor(emptyEntry(kind))}>Add entry <span aria-hidden="true">＋</span></button>
               </header>
+              <div className="admin-content-filters">
+                <label><span className="section-index">SEARCH ENTRIES</span><input type="search" value={contentSearch} onChange={(event) => setContentSearch(event.target.value)} placeholder="Search title, slug, summary or tags" /></label>
+                <label><span className="section-index">PUBLICATION STATUS</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All entries</option><option value="draft">Drafts</option><option value="published">Published</option></select></label>
+                <label><span className="section-index">FEATURED</span><select value={featuredFilter} onChange={(event) => setFeaturedFilter(event.target.value)}><option value="all">All entries</option><option value="featured">Featured only</option><option value="standard">Not featured</option></select></label>
+              </div>
               {editor && (
                 <EntryEditor
                   entry={editor.id ? editor : null}
@@ -776,18 +817,19 @@ export default function AdminPage() {
                   onUpload={uploadMedia}
                 />
               )}
-              {filteredItems.length === 0 && !editor ? <p className="admin-empty">No entries here yet. Add the first one when you are ready.</p> : (
+              {filteredItems.length === 0 && !editor ? <p className="admin-empty">{collectionItems.length ? "No entries match these filters." : "No entries here yet. Add the first one when you are ready."}</p> : (
                 <div className="admin-entry-list">
                   {filteredItems.map((item) => (
                     <article className="admin-entry-row" key={item.id}>
                       <div className="admin-entry-order">{String(item.sort_order + 1).padStart(2, "0")}</div>
                       <div className="admin-entry-title"><strong>{item.title}</strong><span>{item.slug}</span></div>
                       <span className={`admin-status admin-status-${item.status}`}>{item.status}</span>
+                      {item.kind === "publications" && item.status === "published" && <a className="admin-quiet-button" href={`/writing/${encodeURIComponent(item.slug)}`} target="_blank" rel="noopener noreferrer">Preview ↗</a>}
                       {item.featured && <span className="admin-featured-label">Featured</span>}
                       <button type="button" className="admin-quiet-button" onClick={() => setEditor({
                         ...item,
                         sortOrder: item.sort_order,
-                        payload: { ...item.payload }
+                        payload: { ...emptyEntry(item.kind).payload, ...item.payload }
                       })}>Edit</button>
                     </article>
                   ))}

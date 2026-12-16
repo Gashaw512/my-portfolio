@@ -26,6 +26,7 @@ function slugify(value) {
 
 function validateField(field, value) {
   if (field.type === "checkbox") return typeof value === "boolean";
+  if (field.type === "select") return typeof value === "string" && field.options.some((option) => option.value === value);
   if (field.type === "list" || field.type === "urls" || field.type === "images") {
     if (!Array.isArray(value) || value.length > 50) return false;
     return value.every((item) =>
@@ -34,7 +35,7 @@ function validateField(field, value) {
       (field.type === "list" || isSafeUrl(item))
     );
   }
-  if (typeof value !== "string" || value.length > (field.type === "textarea" ? 20000 : 2048)) {
+  if (typeof value !== "string" || value.length > (field.type === "markdown" ? 50000 : field.type === "textarea" ? 20000 : 2048)) {
     return false;
   }
   if (field.type === "url" || field.type === "image" || field.type === "asset") return value === "" || isSafeUrl(value);
@@ -73,7 +74,7 @@ function parseEntry(input) {
     if ((value === undefined || value === null || value === "") && !field.required) {
       payload[field.name] = field.type === "list" || field.type === "urls" || field.type === "images"
         ? []
-        : field.type === "checkbox" ? false : "";
+        : field.type === "checkbox" ? false : field.type === "select" ? (field.options?.[0]?.value || "") : "";
       continue;
     }
     if (value === undefined || value === null || !validateField(field, value)) {

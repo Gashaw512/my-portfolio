@@ -37,15 +37,15 @@ const SystemDrawing = () => (
 const HomeHead = () => (
   <section className="hero-section" aria-labelledby="home-hero-title">
     <div className="hero-topline">
-      <span>INDEPENDENT PRACTICE <b> / </b> INFORMATION SECURITY</span>
+      <span>APPLICATION SECURITY <b> / </b> SOFTWARE ENGINEERING</span>
       <span>ADDIS ABABA <i /> ETHIOPIA <b>·</b> 09°01′ N / 38°45′ E</span>
     </div>
     <div className="hero-grid">
       <div className="hero-copy">
-        <p className="eyebrow"><span className="eyebrow-line" /> CYBERSECURITY <b>+</b> INFORMATION SECURITY</p>
+        <p className="eyebrow"><span className="eyebrow-line" /> APPLICATION SECURITY <b>+</b> SOFTWARE ENGINEERING</p>
         <h1 id="home-hero-title">Gashaw<br /><em>Kidanu</em><span className="hero-period">.</span></h1>
-        <p className="hero-role">Cybersecurity and Information Security Professional</p>
-        <p className="hero-lede">Working across security operations, fraud technology, analytics, systems, and software — with a human perspective on how digital systems behave and earn trust.</p>
+        <p className="hero-role">Application Security · Cybersecurity · Software Engineering</p>
+        <p className="hero-lede">I work across application security, enterprise banking technology and software engineering, with an interest in building dependable systems and understanding how security controls operate in real environments.</p>
         <div className="hero-actions">
           <Link to="/project" className="button-primary">Explore selected work <span aria-hidden="true">↗</span></Link>
           <Link to="/resume" className="button-text">Download CV <span aria-hidden="true">↓</span></Link>

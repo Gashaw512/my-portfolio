@@ -109,8 +109,33 @@ test("sitemap uses public published-project reads", async () => {
 
   assert.equal(res.statusCode, 200);
   assert.match(res.body, /\/project\/example-project/);
+  assert.match(res.body, /\/security-case-studies\/example-project/);
+  assert.match(res.body, /\/writing\/example-project/);
   assert.deepEqual(calls.filter(([method]) => method === "eq"), [
     ["eq", "kind", "projects"],
+    ["eq", "status", "published"],
+    ["eq", "kind", "publications"],
+    ["eq", "status", "published"],
+    ["eq", "kind", "security_case_studies"],
     ["eq", "status", "published"]
+  ]);
+});
+
+
+test("public security case study reads are constrained to published content", async () => {
+  const calls = [];
+  const res = createResponse();
+  await contentHandler({
+    method: "GET",
+    query: { kind: "security_case_studies" },
+    headers: {}
+  }, res, {
+    createPublicClient: () => createQueryClient({ data: [], error: null }, calls)
+  });
+
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(calls.filter(([method]) => method === "eq"), [
+    ["eq", "status", "published"],
+    ["eq", "kind", "security_case_studies"]
   ]);
 });

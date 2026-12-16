@@ -14,7 +14,33 @@ const collectionFields = {
     { name: "liveUrl", label: "Live URL", type: "url" },
     { name: "documentationUrl", label: "Documentation URL", type: "url" },
     { name: "imageUrl", label: "Thumbnail URL", type: "image" },
-    { name: "screenshots", label: "Additional screenshots", type: "images" }
+    { name: "screenshots", label: "Additional screenshots", type: "images" },
+    { name: "projectType", label: "Project type", type: "text" },
+    { name: "projectStatus", label: "Project status", type: "text" },
+    { name: "role", label: "My role", type: "textarea" },
+    { name: "architectureDiagram", label: "Architecture diagram URL", type: "image" },
+    { name: "engineeringChallenges", label: "Engineering challenges", type: "textarea" },
+    { name: "securityConsiderations", label: "Security considerations", type: "textarea" },
+    { name: "lessonsLearned", label: "Lessons learned", type: "textarea" },
+    { name: "relatedProjects", label: "Related project slugs", type: "list" },
+    { name: "relatedArticles", label: "Related article slugs", type: "list" }
+  ],
+  security_case_studies: [
+    { name: "summary", label: "Summary", type: "textarea", required: true },
+    { name: "platform", label: "Platform or system", type: "text" },
+    { name: "context", label: "Context", type: "textarea" },
+    { name: "scope", label: "Assessment scope", type: "textarea" },
+    { name: "architecture", label: "Architecture and trust boundaries", type: "textarea" },
+    { name: "securityDomains", label: "Security domains", type: "list" },
+    { name: "methodology", label: "Methodology", type: "textarea" },
+    { name: "controlsAssessed", label: "Controls assessed", type: "list" },
+    { name: "contribution", label: "My contribution", type: "textarea" },
+    { name: "deliverables", label: "Deliverables", type: "list" },
+    { name: "outcomes", label: "Outcomes", type: "textarea" },
+    { name: "limitations", label: "Limitations and disclosure", type: "textarea" },
+    { name: "references", label: "Public references", type: "urls" },
+    { name: "relatedProjects", label: "Related project slugs", type: "list" },
+    { name: "imageUrl", label: "Cover image URL", type: "image" }
   ],
   experience: [
     { name: "organization", label: "Organization", type: "text", required: true },
@@ -53,13 +79,20 @@ const collectionFields = {
     { name: "description", label: "Description", type: "textarea" }
   ],
   publications: [
-    { name: "summary", label: "Summary", type: "textarea", required: true },
-    { name: "content", label: "Article content", type: "textarea" },
+    { name: "contentType", label: "Content type", type: "select", options: [{ value: "formal-publication", label: "Formal publication" }, { value: "article", label: "Technical article" }, { value: "research", label: "Research" }, { value: "technical-note", label: "Technical note" }] },
+    { name: "summary", label: "Summary / standfirst", type: "textarea", required: true },
+    { name: "content", label: "Article body (Markdown)", type: "markdown" },
+    { name: "subtitle", label: "Subtitle", type: "text" },
     { name: "category", label: "Category", type: "text" },
     { name: "publicationDate", label: "Publication date", type: "date" },
     { name: "imageUrl", label: "Featured image URL", type: "image" },
     { name: "tags", label: "Tags", type: "list" },
-    { name: "links", label: "External links", type: "urls" }
+    { name: "links", label: "External links", type: "urls" },
+    { name: "references", label: "References (one URL per line)", type: "urls" },
+    { name: "relatedProjects", label: "Related project slugs", type: "list" },
+    { name: "relatedArticles", label: "Related article slugs", type: "list" },
+    { name: "seoTitle", label: "SEO title", type: "text" },
+    { name: "seoDescription", label: "SEO description", type: "textarea" }
   ],
   achievements: [
     { name: "category", label: "Type (award, conference, community, etc.)", type: "text", required: true },
@@ -72,6 +105,7 @@ const collectionFields = {
 
 const collectionLabels = {
   projects: "Projects",
+  security_case_studies: "Security case studies",
   experience: "Professional experience",
   education: "Education",
   skills: "Technical skills",

@@ -13,6 +13,8 @@ import { BrowserRouter as Router, Link, Route, Routes, useLocation, useNavigate 
 
 const Project = lazy(() => import("./components/Projects"));
 const ProjectDetail = lazy(() => import("./components/ProjectDetail"));
+const SecurityCaseStudies = lazy(() => import("./components/SecurityCaseStudies"));
+const Writing = lazy(() => import("./components/writing/Writing"));
 const About = lazy(() => import("./components/About/About"));
 const Resume = lazy(() => import("./components/Resume"));
 const Contact = lazy(() => import("./components/contact/Contact"));
@@ -20,14 +22,16 @@ const PortfolioSection = lazy(() => import("./components/PortfolioSection"));
 const AdminApp = lazy(() => import("./components/admin/AdminApp"));
 
 const pageMetadata = {
-  "/": ["Gashaw Kidanu | Cybersecurity & Information Security", "Cybersecurity and Information Security Professional working across security operations, fraud technology, analytics, systems, and software."],
+  "/": ["Gashaw Kidanu | Application Security & Software Engineering", "Cybersecurity and Information Security Professional working across security operations, fraud technology, analytics, systems, and software."],
   "/about": ["About | Gashaw Kidanu", "Learn about Gashaw Kidanu's approach to cybersecurity, software, information security, and dependable systems."],
   "/project": ["Projects | Gashaw Kidanu", "Selected cybersecurity, software, privacy, and systems projects by Gashaw Kidanu."],
+  "/security-case-studies": ["Security Case Studies | Gashaw Kidanu", "Selected application security and cybersecurity case studies by Gashaw Kidanu."],
   "/experience": ["Professional Experience | Gashaw Kidanu", "Professional experience across security operations, fraud technology, analytics, systems, and software."],
   "/skills": ["Technical Skills | Gashaw Kidanu", "Technical skills and tools across cybersecurity, software development, analytics, and systems."],
   "/education": ["Education | Gashaw Kidanu", "Education and professional learning."],
   "/certifications": ["Certifications | Gashaw Kidanu", "Published certifications and training with verification details."],
   "/publications": ["Publications and Research | Gashaw Kidanu", "Technical articles, cybersecurity research, and professional insights."],
+  "/writing": ["Writing | Gashaw Kidanu", "Technical writing, cybersecurity research, and professional insights."],
   "/achievements": ["Achievements | Gashaw Kidanu", "Professional activities, awards, speaking, community, and open-source contributions."],
   "/resume": ["CV | Gashaw Kidanu", "View and download the latest published curriculum vitae of Gashaw Kidanu."],
   "/contact": ["Contact | Gashaw Kidanu", "Contact Gashaw Kidanu about cybersecurity, information security, software, and professional opportunities."]
@@ -38,9 +42,15 @@ function PageMetadata() {
 
   useEffect(() => {
     const isProjectDetail = pathname.startsWith("/project/");
+    const isSecurityCaseStudy = pathname.startsWith("/security-case-studies/");
+    const isWritingDetail = pathname.startsWith("/writing/") || pathname.startsWith("/publications/");
     const [title, description] = pageMetadata[pathname] || (isProjectDetail
       ? ["Project details | Gashaw Kidanu", "Project details and technical case studies by Gashaw Kidanu."]
-      : ["Page not found | Gashaw Kidanu", "The requested portfolio page could not be found."]);
+      : isSecurityCaseStudy
+        ? ["Security case study | Gashaw Kidanu", "Application security case study and technical context by Gashaw Kidanu."]
+        : isWritingDetail
+          ? ["Article | Gashaw Kidanu", "Technical writing and research by Gashaw Kidanu."]
+          : ["Page not found | Gashaw Kidanu", "The requested portfolio page could not be found."]);
     document.title = title;
     const descriptionTag = document.querySelector('meta[name="description"]');
     if (descriptionTag) descriptionTag.setAttribute("content", description);
@@ -49,7 +59,8 @@ function PageMetadata() {
     const ogDescription = document.querySelector('meta[property="og:description"]');
     if (ogDescription) ogDescription.setAttribute("content", description);
     const canonical = document.querySelector('link[rel="canonical"]');
-    if (canonical) canonical.setAttribute("href", `${window.location.origin}${pathname}`);
+    const canonicalPath = pathname === "/publications" ? "/writing" : pathname.startsWith("/publications/") ? pathname.replace("/publications/", "/writing/") : pathname;
+    if (canonical) canonical.setAttribute("href", `${window.location.origin}${canonicalPath}`);
   }, [pathname]);
 
   return null;
@@ -136,12 +147,17 @@ function PublicSite() {
               <Route path="/" element={<Home />} />
               <Route path="/project" element={<Project />} />
               <Route path="/project/:slug" element={<ProjectDetail />} />
+              <Route path="/security-case-studies" element={<SecurityCaseStudies />} />
+              <Route path="/security-case-studies/:slug" element={<SecurityCaseStudies />} />
               <Route path="/about" element={<About />} />
               <Route path="/experience" element={<PortfolioSection kind="experience" />} />
               <Route path="/skills" element={<PortfolioSection kind="skills" />} />
               <Route path="/education" element={<PortfolioSection kind="education" />} />
               <Route path="/certifications" element={<PortfolioSection kind="certifications" />} />
-              <Route path="/publications" element={<PortfolioSection kind="publications" />} />
+              <Route path="/publications" element={<Writing />} />
+              <Route path="/publications/:slug" element={<Writing />} />
+              <Route path="/writing" element={<Writing />} />
+              <Route path="/writing/:slug" element={<Writing />} />
               <Route path="/achievements" element={<PortfolioSection kind="achievements" />} />
               <Route path="/resume" element={<Resume />} />
               <Route path="/contact" element={<Contact />} />

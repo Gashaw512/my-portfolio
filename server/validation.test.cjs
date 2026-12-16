@@ -100,3 +100,40 @@ test("an explicitly empty ID is rejected with a useful validation message", () =
   assert.equal(result.success, false);
   assert.match(result.error, /entry ID is invalid/i);
 });
+
+
+test("security case studies accept structured public-safe content", () => {
+  const result = parseEntry({
+    kind: "security_case_studies",
+    title: "Application security review",
+    status: "draft",
+    payload: {
+      summary: "A public overview of an authorized application security assessment.",
+      platform: "Web application",
+      securityDomains: ["Authentication", "Authorization"],
+      controlsAssessed: ["Session management"],
+      references: ["https://owasp.org/"]
+    }
+  });
+
+  assert.equal(result.success, true);
+  assert.equal(result.data.kind, "security_case_studies");
+  assert.deepEqual(result.data.payload.securityDomains, ["Authentication", "Authorization"]);
+  assert.deepEqual(result.data.payload.deliverables, []);
+});
+
+test("project engineering and security fields remain optional", () => {
+  const result = parseEntry({
+    kind: "projects",
+    title: "Optional project detail fields",
+    status: "draft",
+    payload: {
+      category: "Software",
+      shortDescription: "A project with only the existing required fields."
+    }
+  });
+
+  assert.equal(result.success, true);
+  assert.equal(result.data.payload.securityConsiderations, "");
+  assert.equal(result.data.payload.relatedProjects.length, 0);
+});

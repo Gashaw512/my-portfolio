@@ -94,7 +94,7 @@ const HomeAbout = () => {
           {recentArticles.map((article) => (
             <article className="writing-card" key={article.id || article.slug} data-reveal>
               <div className="writing-card-copy">
-                <span className="section-index">{article.payload.contentType || "FORMAL PUBLICATION"}</span>
+                <span className="section-index">{(article.payload.contentType || "formal-publication").replace(/-/g, " ").toUpperCase()}</span>
                 <h3><Link to={`/writing/${encodeURIComponent(article.slug)}`}>{article.title}</Link></h3>
                 <p>{article.payload.summary}</p>
                 <Link className="text-link" to={`/writing/${encodeURIComponent(article.slug)}`}>Read article <span aria-hidden="true">↗</span></Link>

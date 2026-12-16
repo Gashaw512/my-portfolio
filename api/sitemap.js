@@ -8,7 +8,7 @@ module.exports = async function handler(req, res, dependencies = {}) {
     return res.status(405).end();
   }
 
-  const staticPaths = ["/", "/about", "/project", "/experience", "/skills", "/education", "/certifications", "/publications", "/achievements", "/resume", "/contact"];
+  const staticPaths = ["/", "/about", "/project", "/security-case-studies", "/writing", "/experience", "/skills", "/education", "/certifications", "/publications", "/achievements", "/resume", "/contact"];
   try {
     const client = (dependencies.createPublicClient || createPublicClient)();
     const { data, error } = await client
@@ -17,8 +17,15 @@ module.exports = async function handler(req, res, dependencies = {}) {
       .eq("kind", "projects")
       .eq("status", "published");
     if (error) throw error;
+    const { data: caseStudies, error: caseStudyError } = await client
+      .from("portfolio_entries")
+      .select("slug")
+      .eq("kind", "security_case_studies")
+      .eq("status", "published");
+    if (caseStudyError) throw caseStudyError;
     const projectSlugs = data.map((entry) => `/project/${encodeURIComponent(entry.slug)}`);
-    const urls = [...staticPaths, ...projectSlugs]
+    const caseStudySlugs = caseStudies.map((entry) => `/security-case-studies/${encodeURIComponent(entry.slug)}`);
+    const urls = [...staticPaths, ...projectSlugs, ...caseStudySlugs]
       .map((path) => `<url><loc>${siteUrl}${path}</loc></url>`)
       .join("");
     res.setHeader("Content-Type", "application/xml; charset=utf-8");

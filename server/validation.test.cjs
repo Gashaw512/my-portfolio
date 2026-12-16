@@ -137,3 +137,39 @@ test("project engineering and security fields remain optional", () => {
   assert.equal(result.data.payload.securityConsiderations, "");
   assert.equal(result.data.payload.relatedProjects.length, 0);
 });
+
+
+test("publication Markdown content supports long articles and validated content types", () => {
+  const result = parseEntry({
+    kind: "publications",
+    title: "A technical article",
+    status: "draft",
+    payload: {
+      contentType: "article",
+      summary: "A short article summary.",
+      content: "# Introduction\\n\\n" + "Security engineering. ".repeat(1200)
+    }
+  });
+  assert.equal(result.success, true);
+  assert.equal(result.data.payload.contentType, "article");
+  assert.ok(result.data.payload.content.length > 2048);
+
+  const invalidType = parseEntry({
+    kind: "publications",
+    title: "Invalid content type",
+    status: "draft",
+    payload: { contentType: "unknown", summary: "Summary." }
+  });
+  assert.equal(invalidType.success, false);
+});
+
+test("publication Markdown is bounded to prevent oversized content submissions", () => {
+  const result = parseEntry({
+    kind: "publications",
+    title: "Oversized article",
+    status: "draft",
+    payload: { contentType: "article", summary: "Summary.", content: "x".repeat(50001) }
+  });
+  assert.equal(result.success, false);
+  assert.match(result.error, /Article body/);
+});

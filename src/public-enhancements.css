@@ -2142,3 +2142,16 @@ summary:focus-visible {
   .writing-article-header { margin-bottom: 28px; }
   .writing-standfirst { font-size: 16px; }
 }
+
+.markdown-figure {
+  margin: 28px 0 36px;
+}
+.markdown-figure img {
+  margin: 0;
+}
+.markdown-figure figcaption {
+  margin-top: 9px;
+  color: var(--muted);
+  font: 10px/1.6 var(--mono);
+  letter-spacing: .04em;
+}

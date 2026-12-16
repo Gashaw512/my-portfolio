@@ -41,7 +41,7 @@ function safeHref(value) {
 }
 
 function inlineParts(source) {
-  const pattern = /(~~[^~]+~~|\*\*[^*]+\*\*|\*[^*]+\*|\`[^`]+\`|!?\[[^\]]*\]\([^\s)]+(?:\s+["'][^"']*["'])?\))/g;
+  const pattern = /(~~[^~]+~~|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|!?\[[^\]]*\]\([^\s)]+(?:\s+["'][^"']*["'])?\))/g;
   const pieces = [];
   let last = 0;
   let match;

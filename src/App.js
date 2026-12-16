@@ -59,7 +59,8 @@ function PageMetadata() {
     const ogDescription = document.querySelector('meta[property="og:description"]');
     if (ogDescription) ogDescription.setAttribute("content", description);
     const canonical = document.querySelector('link[rel="canonical"]');
-    if (canonical) canonical.setAttribute("href", `${window.location.origin}${pathname}`);
+    const canonicalPath = pathname === "/publications" ? "/writing" : pathname.startsWith("/publications/") ? pathname.replace("/publications/", "/writing/") : pathname;
+    if (canonical) canonical.setAttribute("href", `${window.location.origin}${canonicalPath}`);
   }, [pathname]);
 
   return null;

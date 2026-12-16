@@ -291,6 +291,7 @@ function FieldInput({ field, value, onChange, onUpload, disabled }) {
       <>
         <textarea
           rows={field.type === "markdown" ? 18 : field.type === "textarea" ? 5 : 4}
+          maxLength={field.type === "markdown" ? 50000 : field.type === "textarea" ? 20000 : 2048}
           value={textValue}
           onChange={(event) => onChange(isList ? event.target.value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean) : event.target.value)}
           disabled={disabled}
@@ -403,8 +404,8 @@ function EntryEditor({ entry, kind, busy, onCancel, onSave, onDelete, onUpload }
                 updatePayload(field.name, field.type === "images" ? [...(Array.isArray(current) ? current : []), url] : url);
               }).catch((uploadError) => setError(uploadError.message))}
             />
-            {field.type === "markdown" && <div className="admin-markdown-preview-wrap"><span className="section-index">LIVE PREVIEW / SANITIZED MARKDOWN</span><div className="admin-markdown-preview"><MarkdownRenderer content={draft.payload[field.name] || ""} /></div></div>}
           </label>
+          {field.type === "markdown" && <div className="admin-markdown-preview-wrap"><span className="section-index">LIVE PREVIEW / SAFE MARKDOWN</span><div className="admin-markdown-preview"><MarkdownRenderer content={draft.payload[field.name] || ""} /></div></div>}
         ))}
       </div>
       {error && <p className="admin-alert" role="alert">{error}</p>}

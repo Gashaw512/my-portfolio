@@ -2111,7 +2111,7 @@ summary:focus-visible {
 .admin-markdown-preview .markdown-content { font-size: 13px; }
 .admin-content-filters {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 210px) minmax(150px, 190px);
   gap: 16px;
   margin: 22px 0;
 }

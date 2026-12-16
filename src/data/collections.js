@@ -78,7 +78,7 @@ const collectionFields = {
     { name: "description", label: "Description", type: "textarea" }
   ],
   publications: [
-    { name: "contentType", label: "Content type", type: "select", options: [{ value: "article", label: "Technical article" }, { value: "research", label: "Research" }, { value: "technical-note", label: "Technical note" }, { value: "formal-publication", label: "Formal publication" }] },
+    { name: "contentType", label: "Content type", type: "select", options: [{ value: "formal-publication", label: "Formal publication" }, { value: "article", label: "Technical article" }, { value: "research", label: "Research" }, { value: "technical-note", label: "Technical note" }] },
     { name: "summary", label: "Summary / standfirst", type: "textarea", required: true },
     { name: "content", label: "Article body (Markdown)", type: "markdown" },
     { name: "subtitle", label: "Subtitle", type: "text" },

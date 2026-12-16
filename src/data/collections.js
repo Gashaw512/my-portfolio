@@ -22,7 +22,8 @@ const collectionFields = {
     { name: "engineeringChallenges", label: "Engineering challenges", type: "textarea" },
     { name: "securityConsiderations", label: "Security considerations", type: "textarea" },
     { name: "lessonsLearned", label: "Lessons learned", type: "textarea" },
-    { name: "relatedProjects", label: "Related project slugs", type: "list" }
+    { name: "relatedProjects", label: "Related project slugs", type: "list" },
+    { name: "relatedArticles", label: "Related article slugs", type: "list" }
   ],
   security_case_studies: [
     { name: "summary", label: "Summary", type: "textarea", required: true },
@@ -89,6 +90,7 @@ const collectionFields = {
     { name: "links", label: "External links", type: "urls" },
     { name: "references", label: "References (one URL per line)", type: "urls" },
     { name: "relatedProjects", label: "Related project slugs", type: "list" },
+    { name: "relatedArticles", label: "Related article slugs", type: "list" },
     { name: "seoTitle", label: "SEO title", type: "text" },
     { name: "seoDescription", label: "SEO description", type: "textarea" }
   ],

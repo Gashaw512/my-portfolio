@@ -171,6 +171,13 @@ function PasswordRecoveryPanel({ completed, onComplete, onContinue }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  const isDirty = JSON.stringify(draft) !== JSON.stringify(entry || emptyEntry(kind));
+
+  function requestClose() {
+    if (isDirty && !window.confirm("Discard unsaved changes to this entry?")) return;
+    onCancel();
+  }
+
   async function submit(event) {
     event.preventDefault();
     setError("");
